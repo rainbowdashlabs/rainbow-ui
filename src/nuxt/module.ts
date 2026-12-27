@@ -1,0 +1,99 @@
+/*
+ *     SPDX-License-Identifier: AGPL-3.0-only
+ *
+ *     Copyright (C) RainbowDashLabs and Contributor
+ */
+import type {ModuleHooks} from '@nuxtjs/i18n'
+import {addComponentsDir, addPlugin, addVitePlugin, createResolver, defineNuxtModule} from '@nuxt/kit'
+import tailwindcss from '@tailwindcss/vite'
+
+/**
+ * Options of the rainbow-ui Nuxt module, set under `rainbowUi` in `nuxt.config.ts`.
+ */
+export interface ModuleOptions {
+    /** Prefix for the auto-imported component names. Empty registers them as they are named. */
+    prefix: string
+    /** Whether the module adds the kit's stylesheet. Off when the app imports it from its own entry. */
+    css: boolean
+    /** Whether the module adds the Tailwind Vite plugin. Off when the app adds Tailwind itself. */
+    tailwind: boolean
+}
+
+type RegisterI18nModule = Parameters<ModuleHooks['i18n:registerModule']>[0]
+type I18nModuleConfig = Parameters<RegisterI18nModule>[0]
+
+/** The languages the kit has texts for, each with the file holding them. */
+const KIT_LANGUAGES = {de: 'de.ts', en: 'en.ts'} as const
+
+/**
+ * Packages the kit's source imports that hold app-wide state. Apps depend on the kit by path, so
+ * without deduplication the kit's own copies would load beside the app's.
+ */
+const SHARED_PACKAGES = [
+    'vue',
+    'vue-i18n',
+    'reka-ui',
+    '@vueuse/core',
+    '@fortawesome/fontawesome-svg-core',
+    '@fortawesome/vue-fontawesome',
+]
+
+/**
+ * The app's locale codes the kit has texts for, each with the kit's file. A locale matches by its
+ * code or its language, so `de-DE` gets the German texts; a locale the kit has no texts for is left
+ * out, and the kit never adds a locale the app does not have.
+ */
+export function kitLocales(appLocales: unknown[]): {code: string; file: string}[] {
+    return appLocales.flatMap(locale => {
+        const code = typeof locale === 'string' ? locale : (locale as {code?: string}).code
+        const language = typeof locale === 'string' ? undefined : (locale as {language?: string}).language
+        if (!code) return []
+        const base = (language ?? code).toLowerCase().split('-')[0] as string
+        const file = KIT_LANGUAGES[base as keyof typeof KIT_LANGUAGES]
+        return file ? [{code, file}] : []
+    })
+}
+
+/**
+ * Registers the kit's components for auto-import, adds its stylesheet, Tailwind and its i18n messages.
+ * The i18n messages are only registered when the app uses `@nuxtjs/i18n`, which calls the hook.
+ */
+export default defineNuxtModule<ModuleOptions>({
+    meta: {
+        name: '@rainbowdashlabs/rainbow-ui',
+        configKey: 'rainbowUi',
+        compatibility: {nuxt: '>=4.4.0'},
+    },
+    defaults: {
+        prefix: '',
+        css: true,
+        tailwind: true,
+    },
+    setup(options, nuxt) {
+        const {resolve} = createResolver(import.meta.url)
+
+        nuxt.options.build.transpile.push('@rainbowdashlabs/rainbow-ui')
+
+        for (const dir of ['../components', '../discord']) {
+            addComponentsDir({path: resolve(dir), pathPrefix: false, prefix: options.prefix, extensions: ['vue']})
+        }
+
+        if (options.css) nuxt.options.css.unshift(resolve('../style.css'))
+
+        if (options.tailwind) addVitePlugin(tailwindcss())
+
+        nuxt.hook('vite:extendConfig', config => {
+            const resolveConfig = config.resolve as {dedupe?: string[]} | undefined
+            if (resolveConfig) resolveConfig.dedupe = [...new Set([...(resolveConfig.dedupe ?? []), ...SHARED_PACKAGES])]
+            const allow = config.server?.fs?.allow
+            if (allow) allow.push(resolve('../..'))
+        })
+
+        nuxt.hook('i18n:registerModule', (register: RegisterI18nModule) => {
+            const locales = kitLocales(nuxt.options.i18n?.locales ?? [])
+            if (locales.length > 0) register({langDir: resolve('../i18n'), locales} as I18nModuleConfig)
+        })
+
+        addPlugin(resolve('./runtime/plugin'))
+    },
+})

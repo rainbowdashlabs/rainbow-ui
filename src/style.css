@@ -1,0 +1,10 @@
+/*
+ *     SPDX-License-Identifier: AGPL-3.0-only
+ *
+ *     Copyright (C) RainbowDashLabs and Contributor
+ */
+@import "tailwindcss";
+
+@source "./";
+
+@custom-variant dark (&:where(.dark, .dark *):not(:where(.rui-light-area, .rui-light-area *)));
