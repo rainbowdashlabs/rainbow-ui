@@ -196,5 +196,10 @@ export type AnyComponent = TopLevelComponent | ButtonComponent | ThumbnailCompon
 /** A colour Discord stores as a number, as CSS; null for none. */
 export function colorOf(value: number | null | undefined): string | null {
     if (!value) return null
+    return hexOf(value)
+}
+
+/** A colour number as a CSS hex colour, black included. */
+export function hexOf(value: number): string {
     return `#${value.toString(16).padStart(6, '0')}`
 }

@@ -19,10 +19,13 @@ export default {
             data: 'Daten',
             shell: 'Rahmen',
             discord: 'Discord',
+            editors: 'Editoren',
         },
         groups: {
             pickers: 'Auswahl und Erwähnungen',
             messages: 'Nachrichtenvorschau',
+            embedEditor: 'Embed-Editor',
+            componentsEditor: 'Komponenten-Editor',
             typography: 'Schrift',
             buttons: 'Schaltflächen',
             badges: 'Abzeichen',
@@ -120,6 +123,9 @@ export default {
             stepTwo: 'Prüfen',
             stepThree: 'Fertig',
             markdown: '## Gerenderter Text\n\nMit **fett**, `Code` und einem [Link](https://example.org).',
+        },
+        editors: {
+            restricted: 'Nur Link-Buttons und keine Dateien, eine Reihe für die App frei gehalten',
         },
         discord: {
             look: 'Discord-Darstellung',

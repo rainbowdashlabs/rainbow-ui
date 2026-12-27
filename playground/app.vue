@@ -14,6 +14,7 @@ const pages = [
   {to: '/data', key: 'data'},
   {to: '/shell', key: 'shell'},
   {to: '/discord', key: 'discord'},
+  {to: '/editors', key: 'editors'},
 ] as const
 </script>
 
