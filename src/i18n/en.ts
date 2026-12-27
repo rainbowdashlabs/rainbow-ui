@@ -13,6 +13,66 @@ export default {
             cancel: 'Cancel',
             confirm: 'Confirm',
             loading: 'Loading …',
+            save: 'Save',
+            saving: 'Saving …',
+            saved: 'Saved',
+            delete: 'Delete',
+            edit: 'Edit',
+            upload: 'Upload',
+            download: 'Download',
+            actions: 'Actions',
+            error: 'That did not work.',
+        },
+        toast: {
+            dismiss: 'Dismiss notice',
+        },
+        failure: {
+            report: 'Report this problem',
+            staleAfterAction: 'That worked, but the page could not be refreshed afterwards.',
+            OFFLINE: {
+                message: 'No connection to the server.',
+                guidance: 'Check your internet connection and try again.',
+            },
+            TIMEOUT: {
+                message: 'The server took too long to answer.',
+                guidance: 'Try again in a moment. Your changes may already be saved, so check before making them a second time.',
+            },
+            SIGNED_OUT: {
+                message: 'Your session has expired.',
+                guidance: 'Sign in again. You can carry on where you were afterwards.',
+            },
+            DENIED: {
+                message: 'You do not have permission for this.',
+                guidance: 'If you think you should, ask whoever grants the permissions.',
+            },
+            GONE: {
+                message: 'This no longer exists.',
+                guidance: 'It was probably deleted or moved while this page was open. Reload the page.',
+            },
+            CONFLICT: {
+                message: 'Somebody else changed this in the meantime.',
+                guidance: 'Reload the page and look at the current state before making your change again.',
+            },
+            REJECTED: {
+                message: 'The input was not accepted.',
+                guidance: 'Check the marked fields and try again.',
+            },
+            TOO_LARGE: {
+                message: 'This is larger than allowed.',
+                guidance: 'Choose a smaller file or shorten the content.',
+            },
+            TOO_OFTEN: {
+                message: 'Too many attempts in a short time.',
+                guidance: 'Wait a moment and try again.',
+            },
+            SERVER_FAULT: {
+                message: 'Something went wrong on the server.',
+                guidance: 'This is not your fault. Try again later; if it keeps happening, please report it.',
+            },
+            UNKNOWN: {
+                message: 'Something did not work, and the reason is unknown.',
+                guidance: 'Try again. If it keeps happening, please report it with a short note on what you were doing.',
+            },
         },
         theme: {
             toggle: 'Switch between light and dark',

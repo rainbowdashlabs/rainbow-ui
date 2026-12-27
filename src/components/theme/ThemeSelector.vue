@@ -8,6 +8,7 @@ import {useId} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {useTheme} from '../../composables/useTheme'
 import {DARK_MODES} from '../../theme/themes'
+import SelectionToggleButton from '../button/SelectionToggleButton.vue'
 import ThemePicker from './ThemePicker.vue'
 
 /**
@@ -27,10 +28,6 @@ const {t} = useI18n()
 const darkModeId = useId()
 const feelId = useId()
 const {darkMode, activeFeel, offeredThemes, offeredFeels, setDarkMode, setFeel} = useTheme()
-
-const segment = 'rounded-theme border px-3 py-1 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-primary'
-const selected = 'border-primary bg-primary text-primary-text'
-const unselected = 'border-(--border) text-(--text) hover:bg-(--bg-accent)'
 </script>
 
 <template>
@@ -38,16 +35,15 @@ const unselected = 'border-(--border) text-(--text) hover:bg-(--bg-accent)'
     <div class="space-y-2">
       <h3 :id="darkModeId" class="text-sm font-medium">{{ props.darkModeLabel ?? t('rui.theme.darkMode') }}</h3>
       <div :aria-labelledby="darkModeId" class="flex flex-wrap gap-1" role="group">
-        <button
+        <SelectionToggleButton
           v-for="mode in DARK_MODES"
           :key="mode"
-          :aria-pressed="darkMode === mode"
-          :class="[segment, darkMode === mode ? selected : unselected]"
-          type="button"
-          @click="setDarkMode(mode)"
+          :selected="darkMode === mode"
+          size="md"
+          @toggle="setDarkMode(mode)"
         >
           {{ t(`rui.theme.darkModes.${mode}`) }}
-        </button>
+        </SelectionToggleButton>
       </div>
     </div>
 
@@ -59,16 +55,15 @@ const unselected = 'border-(--border) text-(--text) hover:bg-(--bg-accent)'
     <div v-if="offeredFeels.length > 1" class="space-y-2">
       <h3 :id="feelId" class="text-sm font-medium">{{ props.feelLabel ?? t('rui.theme.feel') }}</h3>
       <div :aria-labelledby="feelId" class="flex flex-wrap gap-1" role="group">
-        <button
+        <SelectionToggleButton
           v-for="feel in offeredFeels"
           :key="feel"
-          :aria-pressed="activeFeel === feel"
-          :class="[segment, activeFeel === feel ? selected : unselected]"
-          type="button"
-          @click="setFeel(feel)"
+          :selected="activeFeel === feel"
+          size="md"
+          @toggle="setFeel(feel)"
         >
           {{ t(`rui.theme.feels.${feel}`) }}
-        </button>
+        </SelectionToggleButton>
       </div>
     </div>
   </div>

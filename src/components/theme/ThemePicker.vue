@@ -6,6 +6,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import {useI18n} from 'vue-i18n'
+import BareButton from '../button/BareButton.vue'
 import {useTheme} from '../../composables/useTheme'
 import {themeColors} from '../../theme/policy'
 import {THEMES} from '../../theme/themes'
@@ -38,7 +39,7 @@ const entries = computed(() => offeredThemes.value.map(key => {
     class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
     role="radiogroup"
   >
-    <button
+    <BareButton
       v-for="entry in entries"
       :key="entry.key"
       :aria-checked="activeTheme === entry.key"
@@ -47,7 +48,6 @@ const entries = computed(() => offeredThemes.value.map(key => {
         : 'border-(--border) hover:border-primary/50'"
       class="flex flex-col items-center gap-2 rounded-theme border-2 bg-(--bg) p-3 transition-all duration-150 hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary"
       role="radio"
-      type="button"
       @click="setTheme(entry.key)"
     >
       <span class="flex gap-1.5" aria-hidden="true">
@@ -59,6 +59,6 @@ const entries = computed(() => offeredThemes.value.map(key => {
         />
       </span>
       <span class="text-center text-sm font-medium text-(--text)">{{ entry.name }}</span>
-    </button>
+    </BareButton>
   </div>
 </template>

@@ -21,12 +21,10 @@
     ]
   },
   "include": [
+    "types",
     "src/**/*.ts",
     "src/**/*.vue",
     "test/**/*.ts",
     "vitest.config.ts"
-  ],
-  "vueCompilerOptions": {
-    "strictTemplates": true
-  }
+  ]
 }

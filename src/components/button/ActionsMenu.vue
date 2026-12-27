@@ -1,0 +1,52 @@
+<!--
+  -     SPDX-License-Identifier: AGPL-3.0-only
+  -
+  -     Copyright (C) RainbowDashLabs and Contributor
+  -->
+<script lang="ts" setup>
+import {computed} from 'vue'
+import {useI18n} from 'vue-i18n'
+import IconButton from './IconButton.vue'
+import Popover from '../feedback/Popover.vue'
+
+/**
+ * The menu of what can be done to one row, or to the page a toolbar belongs to.
+ *
+ * <p>Two conventions for what goes in the slot: the destructive entry comes last and is coloured,
+ * because a full width row directly under a
+ * harmless one reads as harmless otherwise. And the action the reader came for is not in here at
+ * all - it stays a button of its own beside the menu.
+ *
+ * <p>The trigger stops its click, because the menu often sits in a row that opens something when
+ * clicked.
+ */
+const props = withDefaults(defineProps<{
+  /** Accessible label of the menu button; the kit's text when left out. */
+  label?: string
+  icon?: string[]
+  /** Distinguishes two menus on one page. The panel carries it, the trigger carries it with `-trigger`. */
+  testId?: string
+}>(), {
+  icon: () => ['fas', 'ellipsis-vertical'],
+  testId: 'actions-menu',
+})
+
+const {t} = useI18n()
+const shownLabel = computed(() => props.label ?? t('rui.common.actions'))
+</script>
+
+<template>
+  <Popover :label="shownLabel" :test-id="testId" class="inline-block" role="menu">
+    <template #trigger="{toggle, triggerAttrs}">
+      <IconButton
+          :icon="icon"
+          :label="shownLabel"
+          :data-testid="`${testId}-trigger`"
+          v-bind="triggerAttrs"
+          class="text-(--text-muted) hover:bg-bg-light-accent dark:hover:bg-bg-dark-accent"
+          @click.stop="toggle"
+      />
+    </template>
+    <slot/>
+  </Popover>
+</template>

@@ -4,8 +4,17 @@
  *     Copyright (C) RainbowDashLabs and Contributor
  */
 import type {ModuleHooks} from '@nuxtjs/i18n'
-import {addComponentsDir, addPlugin, addRendererPlugin, addVitePlugin, createResolver, defineNuxtModule} from '@nuxt/kit'
+import {
+    addComponentsDir,
+    addImportsDir,
+    addPlugin,
+    addRendererPlugin,
+    addVitePlugin,
+    createResolver,
+    defineNuxtModule,
+} from '@nuxt/kit'
 import tailwindcss from '@tailwindcss/vite'
+import {defu} from 'defu'
 import type {ThemePolicyLayer} from '../theme/policy'
 
 /**
@@ -47,9 +56,21 @@ const KIT_LANGUAGES = {de: 'de.ts', en: 'en.ts'} as const
 const SHARED_PACKAGES = [
     'vue',
     'vue-i18n',
+    'vue-router',
     'reka-ui',
     '@vueuse/core',
     '@fortawesome/fontawesome-svg-core',
+    '@fortawesome/vue-fontawesome',
+]
+
+/**
+ * FontAwesome keeps its icon library in module state. The server bundle has to inline it, or the kit
+ * registers its icons in one copy while the components draw from another and find none.
+ */
+const FONTAWESOME_PACKAGES = [
+    '@fortawesome/fontawesome-svg-core',
+    '@fortawesome/free-brands-svg-icons',
+    '@fortawesome/free-solid-svg-icons',
     '@fortawesome/vue-fontawesome',
 ]
 
@@ -70,7 +91,8 @@ export function kitLocales(appLocales: unknown[]): {code: string; file: string}[
 }
 
 /**
- * Registers the kit's components for auto-import, adds its stylesheet, Tailwind and its i18n messages.
+ * Registers the kit's components and composables for auto-import, adds its stylesheet, Tailwind and
+ * its i18n messages.
  * The i18n messages are only registered when the app uses `@nuxtjs/i18n`, which calls the hook.
  */
 export default defineNuxtModule<ModuleOptions>({
@@ -89,12 +111,17 @@ export default defineNuxtModule<ModuleOptions>({
         const {resolve} = createResolver(import.meta.url)
 
         nuxt.options.build.transpile.push('@rainbowdashlabs/rainbow-ui')
+        const nitro = nuxt.options.nitro as {externals?: {inline?: string[]}}
+        nitro.externals = defu(nitro.externals, {inline: FONTAWESOME_PACKAGES})
+        nuxt.options.vite.optimizeDeps = defu(nuxt.options.vite.optimizeDeps, {include: FONTAWESOME_PACKAGES})
 
         for (const dir of ['../components', '../discord']) {
             addComponentsDir({path: resolve(dir), pathPrefix: false, prefix: options.prefix, extensions: ['vue']})
         }
 
-        if (options.css) nuxt.options.css.unshift(resolve('../style.css'))
+        addImportsDir([resolve('../composables'), resolve('../util')])
+
+        if (options.css) nuxt.options.css.unshift('@fortawesome/fontawesome-svg-core/styles.css', resolve('../style.css'))
 
         if (options.tailwind) addVitePlugin(tailwindcss())
 
