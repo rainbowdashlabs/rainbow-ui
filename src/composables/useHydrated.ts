@@ -4,16 +4,17 @@
  *     Copyright (C) RainbowDashLabs and Contributor
  */
 import {useMounted} from '@vueuse/core'
-import {computed, type Ref} from 'vue'
+import {computed, readonly, ref, type Ref} from 'vue'
+import {appSetting} from '../util/appSetting'
 
-let hydrationProbe: () => boolean = () => false
+const hydrationProbe = appSetting<() => boolean>(() => false)
 
 /**
  * Sets how the kit learns whether the app is hydrating a page the server sent. The Nuxt module
  * sets it from `useNuxtApp().isHydrating`; an app rendered in the browser alone needs none.
  */
 export function setHydrationProbe(probe: () => boolean) {
-    hydrationProbe = probe
+    hydrationProbe.set(probe)
 }
 
 /**
@@ -24,10 +25,12 @@ export function setHydrationProbe(probe: () => boolean) {
  * mounted. The server knows none of those facts, and a first render in the browser that already
  * knew them would disagree with its markup: Vue repairs a structure that disagrees with a console
  * error and keeps a class that disagrees for good. A component set up any later has nothing to agree
- * with and reads true from the start, so a page rendered in the browser alone never draws twice.
+ * with and reads true from the start, so a page rendered in the browser alone never draws twice. On
+ * the server it reads false, as the first render in the browser does.
  */
 export function useHydrated(): Readonly<Ref<boolean>> {
-    const hydrating = hydrationProbe()
+    if (import.meta.env.SSR) return readonly(ref(false))
+    const hydrating = hydrationProbe.get()()
     const mounted = useMounted()
     return computed(() => !hydrating || mounted.value)
 }

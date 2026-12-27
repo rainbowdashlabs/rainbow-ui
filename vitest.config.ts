@@ -13,7 +13,7 @@ export default defineConfig({
     plugins: [vue()],
     test: {
         environment: 'happy-dom',
-        include: ['src/**/*.test.ts', 'test/**/*.test.ts'],
+        include: ['src/**/*.test.ts', 'test/**/*.test.ts', 'lint/test/**/*.test.ts'],
         setupFiles: ['test/setup.ts'],
     },
 })

@@ -64,9 +64,9 @@ const stamp = computed(() => {
           <a v-if="titleUrl" :href="titleUrl" class="text-(--link) hover:underline" rel="external noopener noreferrer" target="_blank">
             <DiscordMarkdown :spoiler-label="spoilerLabel" :content="embed.title" :links="false" :mentions="mentions" inline/>
           </a>
-          <DiscordMarkdown :spoiler-label="spoilerLabel" v-else :content="embed.title" :mentions="mentions" inline/>
+          <DiscordMarkdown v-else :spoiler-label="spoilerLabel" :content="embed.title" :mentions="mentions" inline/>
         </div>
-        <DiscordMarkdown :spoiler-label="spoilerLabel" v-if="embed.description" :content="embed.description" :mentions="mentions"/>
+        <DiscordMarkdown v-if="embed.description" :spoiler-label="spoilerLabel" :content="embed.description" :mentions="mentions"/>
         <div v-for="(row, index) in rows" :key="index" class="grid gap-2" data-testid="embed-field-row" :class="COLUMNS[row.length]">
           <div v-for="(field, column) in row" :key="column" class="min-w-0">
             <div class="font-semibold"><DiscordMarkdown :spoiler-label="spoilerLabel" :content="field.name" :mentions="mentions" inline/></div>

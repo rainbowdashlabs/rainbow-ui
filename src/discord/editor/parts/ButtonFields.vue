@@ -11,7 +11,6 @@ import TextInput from '../../../components/input/text/TextInput.vue'
 import {DISCORD_LIMITS} from '../../limits'
 import {ButtonStyle, type ButtonComponent} from '../../types'
 import type {DiscordIssue} from '../../validate'
-import {useComponentEditor} from '../componentContext'
 import {useIssues} from '../issueText'
 import {useEditorLabels} from '../editorLabels'
 

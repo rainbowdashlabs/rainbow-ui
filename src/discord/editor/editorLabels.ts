@@ -88,7 +88,9 @@ function merged(base: DiscordEditorLabels, input: DiscordEditorLabelsInput | nul
 
 const EDITOR_LABELS: InjectionKey<ComputedRef<DiscordEditorLabels>> = Symbol('rui-discord-editor-labels')
 
-function kitLabels(t: ReturnType<typeof useI18n>['t']): DiscordEditorLabels {
+type Translate = ReturnType<typeof useI18n>['t']
+
+function kitLabels(t: Translate): DiscordEditorLabels {
     return {
         blocks: t('rui.discord.editor.blocks'),
         json: t('rui.discord.editor.json'),
@@ -127,6 +129,12 @@ function kitLabels(t: ReturnType<typeof useI18n>['t']): DiscordEditorLabels {
         jsonLabel: t('rui.discord.json.label'),
         jsonSyntax: t('rui.discord.json.syntax'),
         jsonShape: t('rui.discord.json.shape'),
+        ...groupedKitLabels(t),
+    }
+}
+
+function groupedKitLabels(t: Translate): Pick<DiscordEditorLabels, Grouped> {
+    return {
         kinds: {
             container: t('rui.discord.component.container'),
             textDisplay: t('rui.discord.component.textDisplay'),

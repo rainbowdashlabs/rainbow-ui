@@ -11,6 +11,7 @@ import Popover from '../components/feedback/Popover.vue'
 import AppIcon from '../components/icon/AppIcon.vue'
 import {BORDERED_INPUT_CLASSES} from '../components/input/inputClasses'
 import {customEmojiUrl, isCustomEmoji, loadUnicodeEmoji, matchesEmoji, type EmojiGroup} from './emojiData'
+import EmojiGroupTabs from './parts/EmojiGroupTabs.vue'
 import type {DiscordEmoji} from './types'
 
 /**
@@ -43,18 +44,6 @@ const loading = ref(false)
 const failed = ref(false)
 const search = ref('')
 const activeGroup = ref<'guild' | number>('guild')
-
-const GROUP_ICONS: Record<string, [string, string]> = {
-  'smileys-emotion': ['fas', 'face-smile'],
-  'people-body': ['fas', 'hand'],
-  'animals-nature': ['fas', 'leaf'],
-  'food-drink': ['fas', 'utensils'],
-  'travel-places': ['fas', 'plane'],
-  'activities': ['fas', 'futbol'],
-  'objects': ['fas', 'lightbulb'],
-  'symbols': ['fas', 'heart'],
-  'flags': ['fas', 'flag'],
-}
 
 const guild = computed(() => props.guildEmojis ?? [])
 const shownLabel = computed(() => props.label ?? t('rui.discord.chooseEmoji'))
@@ -118,38 +107,14 @@ function pick(value: string, close: () => void) {
         <div class="border-b border-(--border) p-2">
           <input
               v-model="search"
+              :aria-label="searchPlaceholder ?? t('rui.dropdown.search')"
               :class="[BORDERED_INPUT_CLASSES, 'w-full py-1 text-sm']"
               :placeholder="searchPlaceholder ?? t('rui.dropdown.search')"
               data-testid="emoji-search"
               type="search"
           />
         </div>
-        <div v-if="!query" class="flex gap-0.5 border-b border-(--border) px-1 py-1" role="tablist">
-          <BareButton
-              v-if="guild.length"
-              :aria-label="guildLabel ?? t('rui.discord.guildEmojis')"
-              :aria-selected="activeGroup === 'guild'"
-              :class="activeGroup === 'guild' ? 'bg-(--bg-accent) text-(--text)' : 'text-(--text-muted)'"
-              class="flex h-7 w-7 items-center justify-center rounded"
-              role="tab"
-              @click="activeGroup = 'guild'"
-          >
-            <AppIcon :icon="['fas', 'server']" aria-hidden="true" class="h-3.5 w-3.5"/>
-          </BareButton>
-          <BareButton
-              v-for="group in groups"
-              :key="group.id"
-              :aria-label="group.label"
-              :aria-selected="activeGroup === group.id"
-              :class="activeGroup === group.id ? 'bg-(--bg-accent) text-(--text)' : 'text-(--text-muted)'"
-              :data-testid="`emoji-group-${group.key}`"
-              class="flex h-7 w-7 items-center justify-center rounded"
-              role="tab"
-              @click="activeGroup = group.id"
-          >
-            <AppIcon :icon="GROUP_ICONS[group.key] ?? ['fas', 'face-smile']" aria-hidden="true" class="h-3.5 w-3.5"/>
-          </BareButton>
-        </div>
+        <EmojiGroupTabs v-if="!query" v-model="activeGroup" :groups="groups" :guild-label="guildLabel ?? t('rui.discord.guildEmojis')" :with-guild="guild.length > 0"/>
         <div class="h-64 overflow-y-auto p-2">
           <template v-if="showGuild">
             <p class="mb-1 text-[11px] font-semibold uppercase tracking-wider text-(--text-muted)">{{ guildLabel ?? t('rui.discord.guildEmojis') }}</p>

@@ -5,7 +5,7 @@
   -->
 <script lang="ts" setup>
 import {computed} from 'vue'
-import IconButton from '../../../components/button/IconButton.vue'
+import EditorBlock from './EditorBlock.vue'
 import ColorInput from '../../../components/input/ColorInput.vue'
 import LabelledField from '../../../components/input/LabelledField.vue'
 import SelectInput from '../../../components/input/select/SelectInput.vue'
@@ -19,7 +19,6 @@ import GalleryFields from './GalleryFields.vue'
 import RowFields from './RowFields.vue'
 import SectionFields from './SectionFields.vue'
 import DiscordMarkdownField from '../DiscordMarkdownField.vue'
-import {useComponentEditor} from '../componentContext'
 import {useIssues} from '../issueText'
 import {useEditorLabels} from '../editorLabels'
 
@@ -72,12 +71,16 @@ const spacing = computed({
 </script>
 
 <template>
-  <div :data-invalid="invalid || undefined" class="rui-component-block" data-testid="component-block">
-    <header class="flex items-center justify-between gap-2">
-      <span class="text-sm font-semibold">{{ labels.kinds[kind] }}</span>
-      <IconButton :icon="['fas', 'trash']" :label="labels.remove" data-testid="component-remove" @click="emit('remove')"/>
-    </header>
-    <p v-if="marks.message(...path)" class="text-xs text-error">{{ marks.message(...path) }}</p>
+  <EditorBlock
+      :invalid="invalid"
+      :message="marks.message(...path)"
+      :name="labels.kinds[kind]"
+      :remove-label="labels.remove"
+      data-testid="component-block"
+      remove-icon="trash"
+      remove-testid="component-remove"
+      @remove="emit('remove')"
+  >
 
     <template v-if="component.type === ComponentType.CONTAINER">
       <div class="flex flex-wrap items-center gap-4">
@@ -133,20 +136,5 @@ const spacing = computed({
         <TextInput v-model="component.media.url" type="url"/>
       </LabelledField>
     </template>
-  </div>
+  </EditorBlock>
 </template>
-
-<style scoped>
-.rui-component-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  border-radius: var(--radius-theme);
-  border: 1px solid var(--border);
-  padding: 0.75rem;
-}
-
-.rui-component-block[data-invalid] {
-  border-color: var(--color-error);
-}
-</style>

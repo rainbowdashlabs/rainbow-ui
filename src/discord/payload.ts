@@ -113,8 +113,8 @@ export function parseComponents(text: string): ParseResult<TopLevelComponent[]> 
     return {ok: true, value: components as TopLevelComponent[]}
 }
 
-const KNOWN_TYPES = new Set<number>(Object.values(ComponentType))
-const BUTTON_STYLES = new Set<number>(Object.values(ButtonStyle))
+const KNOWN_TYPES: ReadonlySet<number> = new Set<number>(Object.values(ComponentType))
+const BUTTON_STYLES: ReadonlySet<number> = new Set<number>(Object.values(ButtonStyle))
 
 function text(value: unknown): string {
     return typeof value === 'string' ? value : ''

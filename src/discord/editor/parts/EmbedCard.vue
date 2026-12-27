@@ -17,6 +17,7 @@ import {DISCORD_LIMITS} from '../../limits'
 import {colorOf, type Embed, type MentionContext} from '../../types'
 import type {DiscordIssue} from '../../validate'
 import DiscordMarkdownField from '../DiscordMarkdownField.vue'
+import EditorBlock from './EditorBlock.vue'
 import {EMBED_BLOCKS, hasBlock, type EmbedBlock} from '../../embedBlocks'
 import {moved, useObjectKeys} from '../draft'
 import {useEditorLabels} from '../editorLabels'
@@ -111,9 +112,14 @@ const optional = (value: string) => value || undefined
 
 <template>
   <div class="flex flex-col gap-3">
-    <section v-if="embed.author" :data-invalid="blockInvalid('author')" class="rui-embed-block">
-      <header><span>{{ nameOf('author') }}</span><IconButton :icon="['fas', 'xmark']" :label="labels.remove" @click="remove('author')"/></header>
-      <p v-if="marks.message(...path('author'))" class="text-xs text-error">{{ marks.message(...path('author')) }}</p>
+    <EditorBlock
+        v-if="embed.author"
+        :invalid="blockInvalid('author')"
+        :message="marks.message(...path('author'))"
+        :name="nameOf('author')"
+        :remove-label="labels.remove"
+        @remove="remove('author')"
+    >
       <LabelledField :error="marks.message(...path('author', 'name'))" :label="labels.fieldName">
         <DiscordMarkdownField v-model="embed.author.name" :limit="DISCORD_LIMITS.authorName" inline/>
       </LabelledField>
@@ -123,34 +129,54 @@ const optional = (value: string) => value || undefined
       <LabelledField :error="marks.message(...path('author', 'icon_url'))" :label="labels.iconUrl" hint>
         <TextInput :model-value="embed.author.icon_url ?? ''" type="url" @update:model-value="embed.author.icon_url = optional($event ?? '')"/>
       </LabelledField>
-    </section>
+    </EditorBlock>
 
-    <section v-if="embed.title !== undefined" :data-invalid="blockInvalid('title')" class="rui-embed-block">
-      <header><span>{{ nameOf('title') }}</span><IconButton :icon="['fas', 'xmark']" :label="labels.remove" @click="remove('title')"/></header>
+    <EditorBlock
+        v-if="embed.title !== undefined"
+        :invalid="blockInvalid('title')"
+        :name="nameOf('title')"
+        :remove-label="labels.remove"
+        @remove="remove('title')"
+    >
       <LabelledField :error="marks.message(...path('title'))" :label="nameOf('title')">
         <DiscordMarkdownField v-model="embed.title" :limit="DISCORD_LIMITS.embedTitle" :mentions="mentions" inline/>
       </LabelledField>
       <LabelledField :error="marks.message(...path('url'))" :label="labels.link" hint>
         <TextInput :model-value="embed.url ?? ''" type="url" @update:model-value="embed.url = optional($event ?? '')"/>
       </LabelledField>
-    </section>
+    </EditorBlock>
 
-    <section v-if="embed.description !== undefined" :data-invalid="blockInvalid('description')" class="rui-embed-block">
-      <header><span>{{ nameOf('description') }}</span><IconButton :icon="['fas', 'xmark']" :label="labels.remove" @click="remove('description')"/></header>
+    <EditorBlock
+        v-if="embed.description !== undefined"
+        :invalid="blockInvalid('description')"
+        :name="nameOf('description')"
+        :remove-label="labels.remove"
+        @remove="remove('description')"
+    >
       <LabelledField :error="marks.message(...path('description'))" :label="nameOf('description')">
         <DiscordMarkdownField v-model="embed.description" :limit="DISCORD_LIMITS.embedDescription" :mentions="mentions" :rows="5"/>
       </LabelledField>
-    </section>
+    </EditorBlock>
 
-    <section v-if="embed.color !== undefined" :data-invalid="blockInvalid('color')" class="rui-embed-block">
-      <header><span>{{ nameOf('color') }}</span><IconButton :icon="['fas', 'xmark']" :label="labels.remove" @click="remove('color')"/></header>
-      <p v-if="marks.message(...path('color'))" class="text-xs text-error">{{ marks.message(...path('color')) }}</p>
+    <EditorBlock
+        v-if="embed.color !== undefined"
+        :invalid="blockInvalid('color')"
+        :message="marks.message(...path('color'))"
+        :name="nameOf('color')"
+        :remove-label="labels.remove"
+        @remove="remove('color')"
+    >
       <ColorInput v-model="color"/>
-    </section>
+    </EditorBlock>
 
-    <section v-if="embed.fields" :data-invalid="blockInvalid('fields')" class="rui-embed-block">
-      <header><span>{{ nameOf('fields') }}</span><IconButton :icon="['fas', 'xmark']" :label="labels.remove" @click="remove('fields')"/></header>
-      <p v-if="marks.message(...path('fields'))" class="text-xs text-error">{{ marks.message(...path('fields')) }}</p>
+    <EditorBlock
+        v-if="embed.fields"
+        :invalid="blockInvalid('fields')"
+        :message="marks.message(...path('fields'))"
+        :name="nameOf('fields')"
+        :remove-label="labels.remove"
+        @remove="remove('fields')"
+    >
       <DragList v-slot="{item: field, index: fieldIndex}" :items="embed.fields" :key-fn="keyOf" @reorder="(from, to) => moved(embed.fields!, from, to)">
         <div class="flex flex-1 flex-col gap-2" :data-invalid="marks.within(...path('fields', fieldIndex)) || undefined">
           <LabelledField :error="marks.message(...path('fields', fieldIndex, 'name'))" :label="labels.fieldName">
@@ -171,40 +197,60 @@ const optional = (value: string) => value || undefined
       <SecondaryButton :disabled="fieldsFull" class="self-start" data-testid="embed-add-field" @click="embed.fields!.push({name: '', value: ''})">
         {{ labels.addField }}
       </SecondaryButton>
-    </section>
+    </EditorBlock>
 
-    <section v-if="embed.image" :data-invalid="blockInvalid('image')" class="rui-embed-block">
-      <header><span>{{ nameOf('image') }}</span><IconButton :icon="['fas', 'xmark']" :label="labels.remove" @click="remove('image')"/></header>
-      <p v-if="marks.message(...path('image'))" class="text-xs text-error">{{ marks.message(...path('image')) }}</p>
+    <EditorBlock
+        v-if="embed.image"
+        :invalid="blockInvalid('image')"
+        :message="marks.message(...path('image'))"
+        :name="nameOf('image')"
+        :remove-label="labels.remove"
+        @remove="remove('image')"
+    >
       <LabelledField :error="marks.message(...path('image', 'url'))" :label="labels.url">
         <TextInput v-model="embed.image.url" data-testid="embed-image-url" type="url"/>
       </LabelledField>
-    </section>
+    </EditorBlock>
 
-    <section v-if="embed.thumbnail" :data-invalid="blockInvalid('thumbnail')" class="rui-embed-block">
-      <header><span>{{ nameOf('thumbnail') }}</span><IconButton :icon="['fas', 'xmark']" :label="labels.remove" @click="remove('thumbnail')"/></header>
-      <p v-if="marks.message(...path('thumbnail'))" class="text-xs text-error">{{ marks.message(...path('thumbnail')) }}</p>
+    <EditorBlock
+        v-if="embed.thumbnail"
+        :invalid="blockInvalid('thumbnail')"
+        :message="marks.message(...path('thumbnail'))"
+        :name="nameOf('thumbnail')"
+        :remove-label="labels.remove"
+        @remove="remove('thumbnail')"
+    >
       <LabelledField :error="marks.message(...path('thumbnail', 'url'))" :label="labels.url">
         <TextInput v-model="embed.thumbnail.url" type="url"/>
       </LabelledField>
-    </section>
+    </EditorBlock>
 
-    <section v-if="embed.footer" :data-invalid="blockInvalid('footer')" class="rui-embed-block">
-      <header><span>{{ nameOf('footer') }}</span><IconButton :icon="['fas', 'xmark']" :label="labels.remove" @click="remove('footer')"/></header>
-      <p v-if="marks.message(...path('footer'))" class="text-xs text-error">{{ marks.message(...path('footer')) }}</p>
+    <EditorBlock
+        v-if="embed.footer"
+        :invalid="blockInvalid('footer')"
+        :message="marks.message(...path('footer'))"
+        :name="nameOf('footer')"
+        :remove-label="labels.remove"
+        @remove="remove('footer')"
+    >
       <LabelledField :error="marks.message(...path('footer', 'text'))" :label="labels.footerText">
         <DiscordMarkdownField v-model="embed.footer.text" :limit="DISCORD_LIMITS.footerText" inline/>
       </LabelledField>
       <LabelledField :error="marks.message(...path('footer', 'icon_url'))" :label="labels.iconUrl" hint>
         <TextInput :model-value="embed.footer.icon_url ?? ''" type="url" @update:model-value="embed.footer.icon_url = optional($event ?? '')"/>
       </LabelledField>
-    </section>
+    </EditorBlock>
 
-    <section v-if="embed.timestamp !== undefined" :data-invalid="blockInvalid('timestamp')" class="rui-embed-block">
-      <header><span>{{ nameOf('timestamp') }}</span><IconButton :icon="['fas', 'xmark']" :label="labels.remove" @click="remove('timestamp')"/></header>
-      <p v-if="marks.message(...path('timestamp'))" class="text-xs text-error">{{ marks.message(...path('timestamp')) }}</p>
+    <EditorBlock
+        v-if="embed.timestamp !== undefined"
+        :invalid="blockInvalid('timestamp')"
+        :message="marks.message(...path('timestamp'))"
+        :name="nameOf('timestamp')"
+        :remove-label="labels.remove"
+        @remove="remove('timestamp')"
+    >
       <DateTimeInput v-model="stamp"/>
-    </section>
+    </EditorBlock>
 
     <p v-if="marks.message(...path())" class="text-xs text-error">{{ marks.message(...path()) }}</p>
 
@@ -215,26 +261,3 @@ const optional = (value: string) => value || undefined
     </div>
   </div>
 </template>
-
-<style scoped>
-.rui-embed-block {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  border-radius: var(--radius-theme);
-  border: 1px solid var(--border);
-  padding: 0.75rem;
-}
-
-.rui-embed-block[data-invalid] {
-  border-color: var(--color-error);
-}
-
-.rui-embed-block > header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 0.875rem;
-  font-weight: 600;
-}
-</style>

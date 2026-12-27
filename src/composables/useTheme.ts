@@ -3,7 +3,7 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
-import {computed, readonly} from 'vue'
+import {computed} from 'vue'
 import {STORAGE_KEYS} from '../theme/document'
 import {activeModeVariables, applyVariables, backgroundVariables, feelVariables} from '../theme/palette'
 import {
@@ -17,6 +17,7 @@ import {
     themeColors,
 } from '../theme/policy'
 import {DarkMode, type DarkModeValue, type FeelValue, isDarkMode, isFeel} from '../theme/themes'
+import {appSetting} from '../util/appSetting'
 import {browserRef, browserShallowRef} from './browserRef'
 
 /** What somebody chose for themselves; null leaves the policy's default. */
@@ -78,68 +79,86 @@ export const localThemeStorage: ThemeStorage = {
     },
 }
 
-let storage: ThemeStorage = localThemeStorage
-let systemQuery: MediaQueryList | null = null
-let choiceLoaded = false
-let policySetByApp = false
+const storage = appSetting<ThemeStorage>(localThemeStorage)
 
-const policy = browserShallowRef<ThemePolicy>(DEFAULT_POLICY)
+const ownPolicy = browserShallowRef<ThemePolicy | null>(null)
+const policySetByApp = browserRef(false)
 const choice = browserShallowRef<ThemeChoice>(EMPTY_CHOICE)
+const choiceLoadedFrom = browserShallowRef<ThemeStorage | null>(null)
+const systemQuery = browserShallowRef<MediaQueryList | null>(null)
 const systemDark = browserRef(false)
 const paint = browserShallowRef<ThemePaint>({revision: 0, dark: false})
 
-const activeTheme = computed(() => effectiveTheme(policy.value, choice.value.theme))
-const activeFeel = computed(() => effectiveFeel(policy.value, activeTheme.value, choice.value.feel))
-const darkMode = computed<DarkModeValue>(() => choice.value.darkMode ?? DarkMode.SYSTEM)
-const dark = computed(() => darkMode.value === DarkMode.DARK || (darkMode.value === DarkMode.SYSTEM && systemDark.value))
-const themes = computed(() => offeredThemes(policy.value))
-const feels = computed(() => offeredFeels(policy.value, activeTheme.value))
-const customColors = computed(() => parseCustomColors(policy.value.customThemeColors))
+function currentPolicy(): ThemePolicy {
+    return ownPolicy.value ?? DEFAULT_POLICY
+}
+
+function activeTheme(): string {
+    return effectiveTheme(currentPolicy(), choice.value.theme)
+}
+
+function activeFeel(): FeelValue {
+    return effectiveFeel(currentPolicy(), activeTheme(), choice.value.feel)
+}
+
+function darkMode(): DarkModeValue {
+    return choice.value.darkMode ?? DarkMode.SYSTEM
+}
+
+function isDark(): boolean {
+    return darkMode() === DarkMode.DARK || (darkMode() === DarkMode.SYSTEM && systemDark.value)
+}
+
+function customColors() {
+    return parseCustomColors(currentPolicy().customThemeColors)
+}
 
 /** Writes the active theme onto the document root: mode class, attributes and every variable. */
 function repaint() {
     const root = document.documentElement
-    root.classList.toggle('dark', dark.value)
-    root.classList.toggle('light', !dark.value)
-    root.dataset.theme = activeTheme.value
-    root.dataset.feel = activeFeel.value
-    const colors = themeColors(activeTheme.value, customColors.value)
+    const dark = isDark()
+    const theme = activeTheme()
+    root.classList.toggle('dark', dark)
+    root.classList.toggle('light', !dark)
+    root.dataset.theme = theme
+    root.dataset.feel = activeFeel()
+    const colors = themeColors(theme, customColors())
     applyVariables({
         ...backgroundVariables(colors),
-        ...feelVariables(activeFeel.value),
-        ...activeModeVariables(colors, dark.value),
+        ...feelVariables(activeFeel()),
+        ...activeModeVariables(colors, dark),
     })
-    paint.value = {revision: paint.value.revision + 1, dark: dark.value}
+    paint.value = {revision: paint.value.revision + 1, dark}
 }
 
 function followSystem() {
-    if (systemQuery || typeof window.matchMedia !== 'function') return
-    systemQuery = window.matchMedia('(prefers-color-scheme: dark)')
-    systemDark.value = systemQuery.matches
-    systemQuery.addEventListener('change', event => {
+    if (systemQuery.value || typeof window.matchMedia !== 'function') return
+    const query = window.matchMedia('(prefers-color-scheme: dark)')
+    systemQuery.value = query
+    systemDark.value = query.matches
+    query.addEventListener('change', event => {
         systemDark.value = event.matches
-        if (darkMode.value === DarkMode.SYSTEM) repaint()
+        if (darkMode() === DarkMode.SYSTEM) repaint()
     })
 }
 
 /** Loads the stored choice the first time it is needed, so a change never overwrites what was stored. */
 function loadChoice() {
-    if (choiceLoaded) return
-    choiceLoaded = true
-    choice.value = storage.load()
+    if (choiceLoadedFrom.value === storage.get()) return
+    choiceLoadedFrom.value = storage.get()
+    choice.value = storage.get().load()
 }
 
 function choose(change: Partial<ThemeChoice>) {
     loadChoice()
     choice.value = {...choice.value, ...change}
-    storage.save(choice.value)
+    storage.get().save(choice.value)
     repaint()
 }
 
 /** Replaces where the choice is kept. Call it before the theme is first used. */
 export function setThemeStorage(next: ThemeStorage) {
-    storage = next
-    choiceLoaded = false
+    storage.set(next)
 }
 
 /**
@@ -148,9 +167,9 @@ export function setThemeStorage(next: ThemeStorage) {
  * A policy the app already set through `setPolicy` stays, since it is the narrower one.
  */
 export function initTheme(initialPolicy: ThemePolicy = DEFAULT_POLICY) {
-    if (!policySetByApp) policy.value = initialPolicy
-    choiceLoaded = true
-    choice.value = storage.load()
+    if (!policySetByApp.value) ownPolicy.value = initialPolicy
+    choiceLoadedFrom.value = storage.get()
+    choice.value = storage.get().load()
     followSystem()
     repaint()
 }
@@ -165,21 +184,21 @@ export function initTheme(initialPolicy: ThemePolicy = DEFAULT_POLICY) {
  */
 export function useTheme() {
     return {
-        policy: readonly(policy),
-        activeTheme,
-        activeFeel,
-        darkMode,
-        dark,
-        offeredThemes: themes,
-        offeredFeels: feels,
-        customColors,
+        policy: computed(currentPolicy),
+        activeTheme: computed(activeTheme),
+        activeFeel: computed(activeFeel),
+        darkMode: computed(darkMode),
+        dark: computed(isDark),
+        offeredThemes: computed(() => offeredThemes(currentPolicy())),
+        offeredFeels: computed(() => offeredFeels(currentPolicy(), activeTheme())),
+        customColors: computed(customColors),
         setTheme: (theme: string) => choose({theme}),
         setFeel: (feel: FeelValue) => choose({feel}),
         setDarkMode: (mode: DarkModeValue) => choose({darkMode: mode}),
         resetChoice: () => choose(EMPTY_CHOICE),
         setPolicy: (next: ThemePolicy) => {
-            policySetByApp = true
-            policy.value = next
+            policySetByApp.value = true
+            ownPolicy.value = next
             repaint()
         },
     }

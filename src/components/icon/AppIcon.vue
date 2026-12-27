@@ -19,7 +19,7 @@ import {type IconSet, iconSetOf, phosphorComponentOf} from '../../icons'
  * One root element, so the height and width a caller passes reach the icon.
  */
 const props = defineProps<{
-  /** `['fas', 'check']`, `['ph', 'fire-truck']`, a stored `ph:fire-truck`, or a bare FontAwesome name. */
+  /** A pair such as `['fas', 'check']` or `['ph', <name>]`, a stored `ph:<name>`, or a bare FontAwesome name. */
   icon: string | string[]
 }>()
 

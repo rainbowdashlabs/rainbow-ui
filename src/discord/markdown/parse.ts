@@ -225,6 +225,28 @@ function parseList(lines: string[]): BlockNode {
 }
 
 /**
+ * The code block opening at a line, with the text after a fence closed on the same line and the
+ * index of the line after the block; null where the line opens none or its fence never closes.
+ */
+function codeBlockAt(lines: readonly string[], index: number): {block: BlockNode, after: string, next: number} | null {
+    const line = lines[index]!
+    if (!line.startsWith('```')) return null
+    const opening = line.slice(3)
+    const sameLine = opening.indexOf('```')
+    if (sameLine !== -1) {
+        return {block: {kind: 'codeblock', language: null, text: opening.slice(0, sameLine)}, after: opening.slice(sameLine + 3), next: index + 1}
+    }
+    const close = lines.findIndex((candidate, at) => at > index && candidate.includes('```'))
+    if (close === -1) return null
+    const language = FENCE_LANGUAGE.test(opening.trim()) ? opening.trim() : null
+    const body = [...(language || !opening ? [] : [opening]), ...lines.slice(index + 1, close)]
+    const last = lines[close]!
+    const before = last.slice(0, last.indexOf('```'))
+    if (before) body.push(before)
+    return {block: {kind: 'codeblock', language, text: body.join('\n')}, after: '', next: close + 1}
+}
+
+/**
  * Parses Discord markdown into blocks: code blocks, quotes (`>` per line, `>>>` for the rest),
  * headings 1 to 3, subtext, lists and lines. Discord keeps every line break, so a run of lines is
  * one paragraph with breaks and an empty line stays an empty line. Inside a quote (`quoted`) a
@@ -241,29 +263,13 @@ export function parseDiscordMarkdown(source: string, quoted = false): BlockNode[
     let index = 0
     while (index < lines.length) {
         const line = lines[index]!
-        if (line.startsWith('```')) {
-            const opening = line.slice(3)
-            const sameLine = opening.indexOf('```')
-            if (sameLine !== -1) {
-                flush()
-                blocks.push({kind: 'codeblock', language: null, text: opening.slice(0, sameLine)})
-                const after = opening.slice(sameLine + 3)
-                if (after.trim()) paragraph.push(after)
-                index++
-                continue
-            }
-            const close = lines.findIndex((candidate, at) => at > index && candidate.includes('```'))
-            if (close !== -1) {
-                flush()
-                const language = FENCE_LANGUAGE.test(opening.trim()) ? opening.trim() : null
-                const body = [...(language || !opening ? [] : [opening]), ...lines.slice(index + 1, close)]
-                const last = lines[close]!
-                const before = last.slice(0, last.indexOf('```'))
-                if (before) body.push(before)
-                blocks.push({kind: 'codeblock', language, text: body.join('\n')})
-                index = close + 1
-                continue
-            }
+        const fenced = codeBlockAt(lines, index)
+        if (fenced) {
+            flush()
+            blocks.push(fenced.block)
+            if (fenced.after.trim()) paragraph.push(fenced.after)
+            index = fenced.next
+            continue
         }
         if (!quoted && line.startsWith('>>> ')) {
             flush()

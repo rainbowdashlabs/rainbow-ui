@@ -3,6 +3,7 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
+import {type ProcessCache, processCache} from '../util/processCache'
 import type {DiscordEmoji} from './types'
 
 /** A unicode emoji with its name and search words in one language. */
@@ -47,7 +48,11 @@ const SOURCES: Record<string, () => Promise<[CompactEntry[], Messages]>> = {
 /** The group of skin tone and hair parts, which are no emoji of their own. */
 const COMPONENT_GROUP = 2
 
-const loaded = new Map<string, Promise<EmojiGroup[]>>()
+const loaded: ProcessCache<string, Promise<EmojiGroup[]>> = processCache((key: string) => {
+    const groups = SOURCES[key]!().then(([entries, messages]) => groupEntries(entries, messages))
+    groups.catch(() => loaded.forget(key))
+    return groups
+})
 
 /**
  * The unicode emoji in Discord's order, grouped and named in the given language, or in English where
@@ -57,13 +62,7 @@ const loaded = new Map<string, Promise<EmojiGroup[]>>()
 export function loadUnicodeEmoji(locale: string): Promise<EmojiGroup[]> {
     const language = locale.split('-')[0]!.toLowerCase()
     const key = SOURCES[language] ? language : 'en'
-    let groups = loaded.get(key)
-    if (!groups) {
-        groups = SOURCES[key]!().then(([entries, messages]) => groupEntries(entries, messages))
-        loaded.set(key, groups)
-        groups.catch(() => loaded.delete(key))
-    }
-    return groups
+    return loaded.get(key)
 }
 
 function groupEntries(entries: CompactEntry[], messages: Messages): EmojiGroup[] {

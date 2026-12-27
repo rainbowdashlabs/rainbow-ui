@@ -10,11 +10,25 @@ import ChannelMention from './ChannelMention.vue'
 import MentionChip from './MentionChip.vue'
 import RoleMention from './RoleMention.vue'
 import UserMention from './UserMention.vue'
-import {parseDiscordMarkdown, type BlockNode, type InlineNode} from './markdown/parse'
+import {parseDiscordMarkdown, type InlineNode} from './markdown/parse'
 import {formatTimestamp} from './markdown/timestamp'
 import {customEmojiUrl} from './emojiData'
 import {useHydrated} from '../composables/useHydrated'
 import type {MentionContext} from './types'
+import {flattenBlock, renderBlocks} from './markdown/blocks'
+
+function isoOf(seconds: number): string | undefined {
+  const moment = new Date(seconds * 1000)
+  return Number.isNaN(moment.getTime()) ? undefined : moment.toISOString()
+}
+
+function lookup<T extends {id: string}>(list: readonly T[] | undefined, id: string): T | undefined {
+  return list?.find(entry => entry.id === id)
+}
+
+function link(url: string, children: string | VNodeChild[]): VNodeChild {
+  return h('a', {href: url, target: '_blank', rel: 'external noopener noreferrer', class: 'text-(--link) hover:underline'}, children)
+}
 
 /**
  * Discord markdown drawn the way Discord draws it: bold, italic, underline, strike, spoilers that
@@ -48,15 +62,6 @@ export default defineComponent({
     const opened = Date.now()
     const moment = computed(() => props.now ?? opened)
 
-    function isoOf(seconds: number): string | undefined {
-      const moment = new Date(seconds * 1000)
-      return Number.isNaN(moment.getTime()) ? undefined : moment.toISOString()
-    }
-
-    function lookup<T extends {id: string}>(list: readonly T[] | undefined, id: string): T | undefined {
-      return list?.find(entry => entry.id === id)
-    }
-
     function spoiler(children: InlineNode[], key: string): VNodeChild {
       const open = revealed.value.has(key)
       return h('span', {
@@ -71,10 +76,6 @@ export default defineComponent({
           revealed.value = new Set([...revealed.value, key])
         },
       }, h('span', {class: open ? '' : 'invisible', 'aria-hidden': open ? undefined : 'true'}, renderInline(children, key)))
-    }
-
-    function link(url: string, children: string | VNodeChild[]): VNodeChild {
-      return h('a', {href: url, target: '_blank', rel: 'external noopener noreferrer', class: 'text-(--link) hover:underline'}, children)
     }
 
     function renderNode(node: InlineNode, key: string): VNodeChild {
@@ -112,44 +113,9 @@ export default defineComponent({
       return nodes.map((node, index) => renderNode(node, `${key}.${index}`))
     }
 
-    function renderBlock(block: BlockNode, key: string): VNodeChild {
-      switch (block.kind) {
-        case 'paragraph': return h('div', renderInline(block.children, key))
-        case 'blank': return h('div', {class: 'h-[1.375em]', 'aria-hidden': 'true'})
-        case 'heading': return h(`h${block.level}`, {
-          class: ['my-2 font-bold leading-tight', {1: 'text-2xl', 2: 'text-xl', 3: 'text-base'}[block.level]],
-        }, renderInline(block.children, key))
-        case 'subtext': return h('div', {class: 'text-xs text-(--text-muted)'}, renderInline(block.children, key))
-        case 'quote': return h('blockquote', {class: 'border-l-4 border-(--border) pl-3'}, renderBlocks(block.children, key))
-        case 'codeblock': return h('pre', {
-          class: 'my-1 overflow-x-auto rounded border border-(--border) bg-(--bg-accent) p-2 font-mono text-[0.85em]',
-          'data-language': block.language ?? undefined,
-        }, h('code', block.text))
-        case 'list': return h(block.ordered ? 'ol' : 'ul', {
-          class: ['ml-6', block.ordered ? 'list-decimal' : 'list-disc'],
-          start: block.ordered && block.start !== 1 ? block.start : undefined,
-        }, block.items.map((item, index) => h('li', renderBlocks(item, `${key}.${index}`))))
-      }
-    }
-
-    function renderBlocks(nodes: BlockNode[], key: string): VNodeChild[] {
-      return nodes.map((block, index) => renderBlock(block, `${key}.${index}`))
-    }
-
-    /** A block's text as runs of inline text, for the inline mode. */
-    function flatten(block: BlockNode, key: string): VNodeChild[] {
-      switch (block.kind) {
-        case 'blank': return []
-        case 'codeblock': return [renderNode({kind: 'code', text: block.text}, key)]
-        case 'quote': return block.children.flatMap((child, index) => flatten(child, `${key}.${index}`))
-        case 'list': return block.items.flatMap((item, index) => [index ? ' ' : '', ...item.flatMap((child, at) => flatten(child, `${key}.${index}.${at}`))])
-        default: return renderInline(block.children, key)
-      }
-    }
-
     return () => props.inline
-      ? h('span', {class: 'rui-discord-markdown'}, blocks.value.flatMap((block, index) => [index ? ' ' : '', ...flatten(block, String(index))]))
-      : h('div', {class: 'rui-discord-markdown break-words leading-[1.375]'}, renderBlocks(blocks.value, 'b'))
+      ? h('span', {class: 'rui-discord-markdown'}, blocks.value.flatMap((block, index) => [index ? ' ' : '', ...flattenBlock(block, String(index), renderInline)]))
+      : h('div', {class: 'rui-discord-markdown break-words leading-[1.375]'}, renderBlocks(blocks.value, 'b', renderInline))
   },
 })
 </script>

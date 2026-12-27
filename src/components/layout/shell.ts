@@ -4,6 +4,21 @@
  *     Copyright (C) RainbowDashLabs and Contributor
  */
 import {inject, onActivated, onBeforeUnmount, onDeactivated, readonly, ref, watch, type InjectionKey, type Ref} from 'vue'
+import {appSetting} from '../../util/appSetting'
+
+/** Gives the page being set up its document title; called in the page's setup. */
+export type PageTitleWriter = (title: () => string) => void
+
+const pageTitleWriter = appSetting<PageTitleWriter | null>(null)
+
+/**
+ * Sets how a page's heading becomes its document title, which a browser tab, a bookmark and a shared
+ * link show. The Nuxt module sets it to `useHead`; an app without the module sets its own while it
+ * starts, or none, and then titles its pages itself.
+ */
+export function setPageTitleWriter(writer: PageTitleWriter | null) {
+    pageTitleWriter.set(writer)
+}
 
 /** What the frame of a page shares with what it holds. */
 export interface ShellState {
@@ -52,11 +67,12 @@ export function useShell(): ShellState | null {
 }
 
 /**
- * Puts a page's heading into the header of the frame around it for as long as the page is shown,
- * and again each time a page kept alive comes back.
- * Outside of a frame it does nothing.
+ * Makes a page's heading its document title, and puts it into the header of the frame around the
+ * page for as long as the page is shown, and again each time a page kept alive comes back. Outside
+ * of a frame only the title is set.
  */
 export function usePageHeading(title: () => string, subtitle: () => string | undefined) {
+    pageTitleWriter.get()?.(title)
     const shell = useShell()
     if (!shell) return
     let claim = shell.claimHeader()

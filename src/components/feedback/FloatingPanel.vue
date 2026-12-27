@@ -18,8 +18,8 @@ import {useDismiss, type DismissedBy} from '../../composables/useDismiss'
  * dialog alike. It is placed against the element this component renders around the trigger, which
  * may also be an empty point, such as the cursor of a text editor.
  *
- * <p>A press outside the trigger and the panel, and the escape key, close it and are reported as
- * `dismissed`; a press inside leaves it alone. Focus leaving both is reported as `focusLeft`.
+ * <p>A press outside the trigger and the panel, and the escape key, close it and are emitted as
+ * `dismissed`; a press inside leaves it alone. Focus leaving both is emitted as `focusLeft`.
  *
  * <p>It works inside a dialog as well. The panel paints above every dialog layer and takes the
  * pointer although a dialog has switched it off for the rest of the page. While it is open it

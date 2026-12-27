@@ -33,7 +33,7 @@ const {darkMode, activeFeel, offeredThemes, offeredFeels, setDarkMode, setFeel} 
 <template>
   <div class="space-y-4">
     <div class="space-y-2">
-      <h3 :id="darkModeId" class="text-sm font-medium">{{ props.darkModeLabel ?? t('rui.theme.darkMode') }}</h3>
+      <p :id="darkModeId" class="text-sm font-medium">{{ props.darkModeLabel ?? t('rui.theme.darkMode') }}</p>
       <div :aria-labelledby="darkModeId" class="flex flex-wrap gap-1" role="group">
         <SelectionToggleButton
           v-for="mode in DARK_MODES"
@@ -48,12 +48,12 @@ const {darkMode, activeFeel, offeredThemes, offeredFeels, setDarkMode, setFeel} 
     </div>
 
     <div v-if="offeredThemes.length > 1" class="space-y-2">
-      <h3 class="text-sm font-medium">{{ props.themeLabel ?? t('rui.theme.theme') }}</h3>
+      <p class="text-sm font-medium">{{ props.themeLabel ?? t('rui.theme.theme') }}</p>
       <ThemePicker :label="props.themeLabel"/>
     </div>
 
     <div v-if="offeredFeels.length > 1" class="space-y-2">
-      <h3 :id="feelId" class="text-sm font-medium">{{ props.feelLabel ?? t('rui.theme.feel') }}</h3>
+      <p :id="feelId" class="text-sm font-medium">{{ props.feelLabel ?? t('rui.theme.feel') }}</p>
       <div :aria-labelledby="feelId" class="flex flex-wrap gap-1" role="group">
         <SelectionToggleButton
           v-for="feel in offeredFeels"

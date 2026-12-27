@@ -3,7 +3,7 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
-import {shallowRef} from 'vue'
+import {appSetting} from './appSetting'
 
 /**
  * What kind of failure something was, which decides what the reader should do about it: a missing
@@ -90,11 +90,11 @@ export const defaultFailureReader: FailureReader = {
     },
 }
 
-let reader: FailureReader = defaultFailureReader
+const reader = appSetting<FailureReader>(defaultFailureReader)
 
 /** Replaces how failures are read, for an app whose backend words its errors differently. */
 export function setFailureReader(next: FailureReader) {
-    reader = next
+    reader.set(next)
 }
 
 function kindOf(e: unknown, status: number | undefined): FailureKindName {
@@ -137,12 +137,13 @@ function thrownMessage(e: unknown): string | undefined {
  * @param t the translator
  */
 export function describeFailure(e: unknown, t: Translate): Failure {
-    const status = reader.status(e)
-    const code = reader.code(e)
+    const current = reader.get()
+    const status = current.status(e)
+    const code = current.code(e)
     const kind = kindOf(e, status)
-    const said = (code ? reader.translateCode?.(code, t) : undefined) ?? reader.message(e)
+    const said = (code ? current.translateCode?.(code, t) : undefined) ?? current.message(e)
     const message = kind === FailureKind.SERVER_FAULT || !said ? t(`rui.failure.${kind}.message`) : said
-    const technical = reader.message(e) ?? thrownMessage(e)
+    const technical = current.message(e) ?? thrownMessage(e)
     return {
         kind,
         message,
@@ -168,17 +169,18 @@ export interface ProblemReport {
     code?: string
 }
 
-const problemReporter = shallowRef<((problem: ProblemReport) => void) | null>(null)
+const problemReporter = appSetting<((problem: ProblemReport) => void) | null>(null)
 
 /**
  * Sets where reports go that readers file from a {@link FailureAlert} that has no `onReport` of its
  * own, so every failure an app shows offers a report once the app collects them. Null offers none.
+ * Set it while the app starts: an alert already shown keeps the reporter it found.
  */
 export function setProblemReporter(reporter: ((problem: ProblemReport) => void) | null) {
-    problemReporter.value = reporter
+    problemReporter.set(reporter)
 }
 
 /** Where reports go when a failure alert has no handler of its own, or null when nobody collects them. */
 export function currentProblemReporter(): ((problem: ProblemReport) => void) | null {
-    return problemReporter.value
+    return problemReporter.get()
 }

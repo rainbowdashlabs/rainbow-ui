@@ -7,6 +7,8 @@ export {messages} from './i18n'
 export type {RainbowUiMessages} from './i18n'
 export * from './icons'
 export {browserRef, browserShallowRef} from './composables/browserRef'
+export {type AppSetting, appSetting} from './util/appSetting'
+export {type ProcessCache, processCache} from './util/processCache'
 export {setLinkComponent, useLinkComponent} from './composables/linkComponent'
 export {setHydrationProbe, useHydrated} from './composables/useHydrated'
 export {

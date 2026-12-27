@@ -81,7 +81,7 @@ describe('useAsyncLoader', () => {
         expect(failure.value).toBeNull()
     })
 
-    it('reports the failure of the latest run', async () => {
+    it('holds the failure of the latest run', async () => {
         const {gates, error, loading, reload} = filteredLoader()
 
         const run = reload()

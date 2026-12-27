@@ -3,6 +3,8 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
+import {appSetting} from './appSetting'
+
 /**
  * Where the kit keeps what only makes the next visit more comfortable, such as the columns a reader
  * chose or a shrunk sidebar, each value under its own key.
@@ -18,20 +20,20 @@ export const localComfortStorage: ComfortStorage = {
     write: (key, value) => globalThis.localStorage?.setItem(key, value),
 }
 
-let storage: ComfortStorage | null = localComfortStorage
+const storage = appSetting<ComfortStorage | null>(localComfortStorage)
 
 /**
  * Sets where the kit keeps comfort values. The browser's local storage by default; null keeps
  * nothing, for an app whose readers declined comfort storage.
  */
 export function setComfortStorage(next: ComfortStorage | null) {
-    storage = next
+    storage.set(next)
 }
 
 /** The value kept under `key`, or null where nothing is kept or the storage cannot be read. */
 export function readComfort(key: string): string | null {
     try {
-        return storage?.read(key) ?? null
+        return storage.get()?.read(key) ?? null
     } catch {
         return null
     }
@@ -40,7 +42,7 @@ export function readComfort(key: string): string | null {
 /** Keeps `value` under `key`, where comfort values are kept at all. */
 export function writeComfort(key: string, value: string) {
     try {
-        storage?.write(key, value)
+        storage.get()?.write(key, value)
     } catch {
         return
     }

@@ -3,16 +3,15 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
-const collators = new Map<string, Intl.Collator>()
+import {processCache} from './processCache'
+
+const collators = processCache((key: string) => {
+    const [locale, numeric] = key.split('|')
+    return new Intl.Collator(locale || undefined, {sensitivity: 'base', numeric: numeric === 'numeric'})
+})
 
 function collatorOf(locale: string | undefined, numeric: boolean): Intl.Collator {
-    const key = `${locale ?? ''}:${numeric}`
-    let collator = collators.get(key)
-    if (!collator) {
-        collator = new Intl.Collator(locale, {sensitivity: 'base', numeric})
-        collators.set(key, collator)
-    }
-    return collator
+    return collators.get(`${locale ?? ''}|${numeric ? 'numeric' : 'plain'}`)
 }
 
 /**
