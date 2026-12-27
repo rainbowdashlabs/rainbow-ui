@@ -4,8 +4,9 @@
  *     Copyright (C) RainbowDashLabs and Contributor
  */
 import type {ModuleHooks} from '@nuxtjs/i18n'
-import {addComponentsDir, addPlugin, addVitePlugin, createResolver, defineNuxtModule} from '@nuxt/kit'
+import {addComponentsDir, addPlugin, addRendererPlugin, addVitePlugin, createResolver, defineNuxtModule} from '@nuxt/kit'
 import tailwindcss from '@tailwindcss/vite'
+import type {ThemePolicyLayer} from '../theme/policy'
 
 /**
  * Options of the rainbow-ui Nuxt module, set under `rainbowUi` in `nuxt.config.ts`.
@@ -17,6 +18,20 @@ export interface ModuleOptions {
     css: boolean
     /** Whether the module adds the Tailwind Vite plugin. Off when the app adds Tailwind itself. */
     tailwind: boolean
+    /** Where the theme comes from. */
+    theme: ThemeModuleOptions
+}
+
+/** Theme options of the module. */
+export interface ThemeModuleOptions {
+    /**
+     * The backend endpoint serving the app's {@link ThemePolicyLayer} as JSON, fetched on the server
+     * and cached for a minute. A path is joined with the runtime config `rainbowUi.backendUrl`, else
+     * the app's `backendUrl`. Empty uses the policy below alone.
+     */
+    endpoint: string
+    /** The app's own policy, beneath what the endpoint returns, e.g. the themes it offers at all. */
+    policy: ThemePolicyLayer
 }
 
 type RegisterI18nModule = Parameters<ModuleHooks['i18n:registerModule']>[0]
@@ -62,12 +77,13 @@ export default defineNuxtModule<ModuleOptions>({
     meta: {
         name: '@rainbowdashlabs/rainbow-ui',
         configKey: 'rainbowUi',
-        compatibility: {nuxt: '>=4.4.0'},
+        compatibility: {nuxt: '>=4.7.0'},
     },
     defaults: {
         prefix: '',
         css: true,
         tailwind: true,
+        theme: {endpoint: '', policy: {}},
     },
     setup(options, nuxt) {
         const {resolve} = createResolver(import.meta.url)
@@ -94,6 +110,17 @@ export default defineNuxtModule<ModuleOptions>({
             if (locales.length > 0) register({langDir: resolve('../i18n'), locales} as I18nModuleConfig)
         })
 
+        nuxt.options.runtimeConfig.rainbowUi = {
+            themeEndpoint: options.theme.endpoint,
+            backendUrl: '',
+            ...(nuxt.options.runtimeConfig.rainbowUi as object | undefined),
+        }
+        nuxt.options.runtimeConfig.public.rainbowUi = {
+            themePolicy: options.theme.policy,
+            ...(nuxt.options.runtimeConfig.public.rainbowUi as object | undefined),
+        }
+
         addPlugin(resolve('./runtime/plugin'))
+        addRendererPlugin(resolve('./runtime/server/theme'))
     },
 })

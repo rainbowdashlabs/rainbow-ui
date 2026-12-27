@@ -7,4 +7,151 @@
 
 @source "./";
 
+/**
+ * Dark utilities apply under the dark class, except inside an always-light area such as a sheet of
+ * paper, which keeps the light tokens in every theme.
+ */
 @custom-variant dark (&:where(.dark, .dark *):not(:where(.rui-light-area, .rui-light-area *)));
+
+/**
+ * The stock theme's tokens. The theme engine overwrites them on the root element, on the server in
+ * the first-paint style block and in the browser once the app runs.
+ */
+@theme {
+    --color-primary: #fd4f00;
+    --color-primary-accent: #C71100;
+    --color-secondary: #1858c8;
+    --color-secondary-accent: #3694FF;
+    --color-info: #c8ab03;
+    --color-info-accent: #af7501;
+    --color-success: #00C507;
+    --color-error: #ec2929;
+    --color-warning: #e89c1a;
+    --color-warning-accent: #b8730a;
+
+    --color-bg-light: #eaeaea;
+    --color-bg-light-accent: #CFCFCF;
+    --color-bg-dark: #212121;
+    --color-bg-dark-accent: #191919;
+
+    --color-primary-text: #1a1a1a;
+    --color-primary-accent-text: #ffffff;
+    --color-secondary-text: #ffffff;
+    --color-secondary-accent-text: #1a1a1a;
+    --color-info-text: #1a1a1a;
+    --color-info-accent-text: #1a1a1a;
+    --color-success-text: #1a1a1a;
+    --color-error-text: #ffffff;
+    --color-warning-text: #1a1a1a;
+    --color-warning-accent-text: #ffffff;
+
+    --color-primary-badge: #C71100;
+    --color-secondary-badge: #2668b3;
+    --color-info-badge: #906001;
+    --color-success-badge: #007804;
+    --color-error-badge: #c92323;
+    --color-warning-badge: #b8730a;
+
+    --radius-theme: 0.5rem;
+
+    --font-sans: system-ui, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace;
+
+    --animate-fade-in: fade-in 0.2s ease;
+    --animate-fade-out: fade-out 0.2s ease;
+
+    @keyframes fade-in {
+        from {
+            opacity: 0;
+        }
+    }
+
+    @keyframes fade-out {
+        to {
+            opacity: 0;
+        }
+    }
+}
+
+:root {
+    --bg: var(--color-bg-light);
+    --bg-accent: var(--color-bg-light-accent);
+    --text: #333333;
+    --text-muted: #666666;
+    --border: #c0c0c0;
+    --link: var(--color-primary);
+
+    color-scheme: light dark;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not(.light) {
+        --bg: var(--color-bg-dark);
+        --bg-accent: var(--color-bg-dark-accent);
+        --text: #e0e0e0;
+        --text-muted: #9ca3af;
+        --border: #3a3a3a;
+        --link: var(--color-primary);
+    }
+}
+
+:root.dark {
+    --bg: var(--color-bg-dark);
+    --bg-accent: var(--color-bg-dark-accent);
+    --text: #e0e0e0;
+    --text-muted: #9ca3af;
+    --border: #3a3a3a;
+    --link: var(--color-primary);
+
+    color-scheme: dark;
+}
+
+:root.light {
+    color-scheme: light;
+}
+
+/** An area that stays light in every theme, such as a sheet of paper or a preview of a light surface. */
+.rui-light-area {
+    --bg: #ffffff;
+    --bg-accent: var(--color-bg-light-accent);
+    --text: #1f1f1f;
+    --text-muted: #5c5c5c;
+    --border: #c0c0c0;
+    --link: var(--color-primary);
+
+    color-scheme: light;
+    color: var(--text);
+    background: var(--bg);
+}
+
+body {
+    margin: 0;
+    color: var(--text);
+    background: var(--bg);
+}
+
+code, kbd, pre, samp {
+    font-family: var(--font-mono);
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+/**
+ * A link written as a link reads as one. A row or a card that opens a page is a link too and keeps
+ * its own look, which `.rui-row-link` marks; this rule is unlayered, so the exception has to sit here.
+ */
+a:not(:has(button)):not(.rui-row-link) {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:not(:has(button)):not(.rui-row-link):hover {
+    text-decoration: underline;
+}

@@ -3,4 +3,19 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
-export {}
+export * from './themes'
+export * from './contrast'
+export * from './palette'
+export * from './policy'
+export * from './document'
+export * from './endpoint'
+export {
+    initTheme,
+    localThemeStorage,
+    setThemeStorage,
+    useTheme,
+    useThemePaint,
+    type ThemeChoice,
+    type ThemePaint,
+    type ThemeStorage,
+} from '../composables/useTheme'

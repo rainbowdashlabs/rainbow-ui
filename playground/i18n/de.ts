@@ -8,5 +8,7 @@ export default {
         title: 'rainbow-ui',
         intro: 'Alle Bausteine des Kits auf einer Seite.',
         messages: 'Texte des Kits',
+        theme: 'Farben und Darstellung',
+        lightArea: 'Diese Fläche bleibt in jedem Farbschema hell.',
     },
 }

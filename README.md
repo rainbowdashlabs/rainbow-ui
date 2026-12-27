@@ -36,6 +36,39 @@ themselves switch that off with `tailwind: false` or `css: false`.
 An app whose CI cannot see this repository next to it does not build its frontend in CI until the
 kit is released.
 
+## Theme
+
+The module paints the theme into the first response, so a page never flashes the stock colours.
+What an app offers is its theme policy:
+
+```ts
+rainbowUi: {
+    theme: {
+        endpoint: '/api/v1/theme',
+        policy: {enabledThemes: ['ember', 'midnight']},
+    },
+}
+```
+
+`policy` is the app's own base. `endpoint` is the backend route the server fetches (cached for a
+minute) and lays over it. A path is joined with the runtime config `rainbowUi.backendUrl`
+(`NUXT_RAINBOW_UI_BACKEND_URL`), else the app's `backendUrl`. The endpoint returns JSON of this
+shape, every field optional:
+
+```json
+{
+  "defaultTheme": "ember",
+  "defaultFeel": "ROUNDED",
+  "lockFeel": false,
+  "allowUserTheme": true,
+  "enabledThemes": ["ember", "midnight"],
+  "customThemeColors": "{\"light\":{\"primary\":\"#ff6421\"}}"
+}
+```
+
+Users choose within the policy with `ThemeSelector` or `ThemeToggle`; their choice is kept in
+localStorage unless the app sets its own storage with `setThemeStorage`.
+
 ## Developing
 
 Node comes from `shell.nix`:
