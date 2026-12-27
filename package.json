@@ -38,13 +38,14 @@
     "@fortawesome/vue-fontawesome": "^3.2.0",
     "@nuxtjs/i18n": "^10.4.0",
     "@vueuse/core": "^15.0.0",
+    "eslint": "^10.15.0",
     "nuxt": "^4.7.0",
+    "openapi-typescript": "^7.13.0",
     "reka-ui": "^2.10.0",
     "tailwindcss": "^4.2.0",
     "vue": "^3.5.0",
     "vue-i18n": "^11.4.0",
-    "vue-router": "^5.0.0",
-    "eslint": "^10.15.0"
+    "vue-router": "^5.0.0"
   },
   "peerDependenciesMeta": {
     "nuxt": {
@@ -57,6 +58,9 @@
       "optional": true
     },
     "eslint": {
+      "optional": true
+    },
+    "openapi-typescript": {
       "optional": true
     }
   },
@@ -99,6 +103,7 @@
     "eslint": "^10.17.0",
     "happy-dom": "^21.0.0",
     "nuxt": "^4.7.1",
+    "openapi-typescript": "^7.13.0",
     "reka-ui": "^2.10.5",
     "tailwindcss": "^4.2.4",
     "typescript": "~6.0.2",
@@ -109,6 +114,12 @@
     "vue-tsc": "^3.2.7"
   },
   "bin": {
-    "rainbow-lint": "./lint/cli/main.mjs"
+    "rainbow-lint": "./lint/cli/main.mjs",
+    "rainbow-api-types": "./lint/cli/api-types-main.mjs"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
   }
 }

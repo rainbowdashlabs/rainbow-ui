@@ -89,4 +89,19 @@ describe('rainbow-lint', () => {
         expect(reaching.status).toBe(1)
         expect(reaching.output).toContain('fails when only frontend/ is present')
     })
+
+    it('leaves the API types out of the standalone run, since they read the backend description', () => {
+        const root = project(CLEAN, null)
+        const frontend = join(root, 'frontend')
+        mkdirSync(frontend)
+        mkdirSync(join(root, 'api'))
+        writeFileSync(join(root, 'api', 'openapi.json'), '{"openapi": "3.1.0", "info": {"title": "A", "version": "1"}, "paths": {}}')
+        writeFileSync(join(frontend, 'rainbow-lint.config.mjs'), "export default {standalone: true, apiTypes: {spec: '../api/openapi.json', target: 'schema.ts'}}\n")
+        const generate = spawnSync(process.execPath, [resolve('lint/cli/api-types-main.mjs')], {cwd: frontend, encoding: 'utf-8'})
+        expect(generate.status).toBe(0)
+
+        expect(lint(frontend, 'api-types').status).toBe(0)
+        expect(lint(frontend, 'spelling').output).toContain('api-types')
+        expect(lint(frontend, 'standalone').status).toBe(0)
+    })
 })

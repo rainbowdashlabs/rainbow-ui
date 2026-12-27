@@ -5,11 +5,11 @@
  *     Copyright (C) RainbowDashLabs and Contributor
  */
 import {spawnSync} from 'node:child_process'
-import {existsSync} from 'node:fs'
 import {createRequire} from 'node:module'
-import {dirname, join, resolve} from 'node:path'
-import {pathToFileURL} from 'node:url'
+import {dirname, join} from 'node:path'
+import {checkApiTypes} from './api-types.mjs'
 import {checkBrowserStorage} from './browser-storage.mjs'
+import {loadConfig} from './config.mjs'
 import {checkComments} from './comments.mjs'
 import {checkEmDash} from './em-dash.mjs'
 import {checkHeaders} from './headers.mjs'
@@ -17,34 +17,6 @@ import {checkIcons} from './icons.mjs'
 import {checkStandalone} from './standalone.mjs'
 
 const require = createRequire(import.meta.url)
-const CONFIG_FILE = 'rainbow-lint.config.mjs'
-
-/**
- * The project's lint configuration from `rainbow-lint.config.mjs` in the working directory, the
- * frontend that ESLint also runs in.
- *
- * <p>It exports `root`, the repository root relative to the frontend (`.` by default); `sources`,
- * the `{path, extensions}` targets the comment and the em dash linter read (`extensions` null for a
- * single file); `text`, further targets only the em dash linter reads; `browserStorage`, a
- * `{catalogue, sources}` pair when the project keeps a catalogue; `duplication`, the jscpd config
- * file when the project measures duplication; `icons`, a `{plugins, sources}` pair listing the modules
- * that register the project's own icons and the targets to scan; and `standalone`, true to run
- * every linter again with only the working directory present. Paths of targets, the catalogue and
- * the plugin modules are relative to the root. `headers`, true to require a license header in every
- * file of `sources`.
- *
- * @returns the configuration, with `root` absolute
- */
-async function loadConfig() {
-    const file = resolve(CONFIG_FILE)
-    if (!existsSync(file)) {
-        console.error(`No ${CONFIG_FILE} in ${process.cwd()}.`)
-        process.exit(2)
-    }
-    const config = (await import(pathToFileURL(file).href)).default
-    return {...config, root: resolve(config.root ?? '.'), sources: config.sources ?? [], text: config.text ?? []}
-}
-
 /**
  * Runs a package's command line tool in the working directory and returns its exit code.
  *
@@ -60,7 +32,8 @@ function runTool(pkg, bin, args) {
 
 /**
  * The linters of a project, each with its name and how it runs. A linter the configuration does not
- * switch on is left out.
+ * switch on is left out. The standalone run skips a linter that reads outside the frontend by design,
+ * such as the API types check reading the backend's description.
  *
  * @param config the loaded configuration
  * @returns the linters, in the order they run
@@ -74,9 +47,10 @@ function lintersOf(config) {
         {name: 'comments', run: () => checkComments(config.root, config.sources)},
         config.icons && {name: 'icons', run: () => checkIcons(config.root, config.icons)},
         config.headers && {name: 'headers', run: () => checkHeaders(config.root, config.sources)},
+        config.apiTypes && {name: 'api-types', readsOutside: true, run: () => checkApiTypes(config.root, config.apiTypes)},
     ].filter(Boolean)
     if (!config.standalone) return linters
-    const names = linters.map(linter => linter.name)
+    const names = linters.filter(linter => !linter.readsOutside).map(linter => linter.name)
     return [...linters, {name: 'standalone', run: () => checkStandalone(process.cwd(), names)}]
 }
 

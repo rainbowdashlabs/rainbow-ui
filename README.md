@@ -198,16 +198,26 @@ export default {
     browserStorage: {catalogue: 'browser-storage.json', sources: 'src'},
     headers: true,
     standalone: true,
+    apiTypes: {spec: '../src/main/resources/api/openapi.json', target: 'src/api/generated/schema.ts', banner: '/* SPDX-License-Identifier: MIT */'},
 }
 ```
 
 The comment linter allows only doc comments and one-line TODOs, the em dash linter keeps the em
 dash out, `duplication` runs jscpd, `icons` finds unregistered icons, `browserStorage` compares the
 storage catalogue with the keys the code uses, `headers` requires a license header in every file of
-`sources`, and `standalone` runs every linter again with only the frontend directory present.
+`sources`, `apiTypes` fails when the generated API types differ from what the committed OpenAPI
+description generates, and `standalone` runs every linter again with only the frontend directory
+present, except `api-types`, which reads the backend's description by design. That check needs the
+description on disk, so it belongs in CI and local runs, not in an image that holds only the frontend.
 `rainbow-lint` runs all of them, `rainbow-lint <name>` one of `eslint`, `duplication`,
-`browser-storage`, `em-dash`, `comments`, `icons`, `headers` and `standalone`, and
+`browser-storage`, `em-dash`, `comments`, `icons`, `headers`, `api-types` and `standalone`, and
 `rainbow-lint --audit` all without failing.
+
+`rainbow-api-types` writes the `target` of `apiTypes` from its `spec`: every schema as a root type,
+and a constant object for each string enum, after the optional `banner`. It needs
+`openapi-typescript` in the project; with TypeScript 6, add an `overrides` entry that gives it the
+project's TypeScript (`"openapi-typescript": {"typescript": "$typescript"}`). A backend on Javalin
+writes the description with aether's `api-spec` module.
 
 ## Developing
 
