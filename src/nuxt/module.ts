@@ -63,6 +63,13 @@ const SHARED_PACKAGES = [
     '@fortawesome/vue-fontawesome',
 ]
 
+/**
+ * Dependencies the server bundle leaves to the server's own `node_modules`. `isomorphic-dompurify` brings `jsdom`, which
+ * loads a worker file next to its own code; inlined into the bundle of an app that uses the kit by path, that file is
+ * missing and every page rendering markdown on the server fails.
+ */
+const SERVER_EXTERNAL_PACKAGES = ['isomorphic-dompurify']
+
 /** Dependencies of the kit that Vite bundles ahead, so the first page drawing one does not reload the dev server. */
 const PREBUNDLED_PACKAGES = ['vue-draggable-plus', 'marked', 'isomorphic-dompurify', 'diff']
 
@@ -117,6 +124,7 @@ export default defineNuxtModule<ModuleOptions>({
         const nitro = nuxt.options.nitro as {externals?: {inline?: string[]}}
         nitro.externals = defu(nitro.externals, {inline: FONTAWESOME_PACKAGES})
         nuxt.options.vite.optimizeDeps = defu(nuxt.options.vite.optimizeDeps, {include: [...FONTAWESOME_PACKAGES, ...PREBUNDLED_PACKAGES]})
+        nuxt.options.vite.ssr = defu(nuxt.options.vite.ssr, {external: SERVER_EXTERNAL_PACKAGES})
 
         for (const dir of ['../components', '../discord']) {
             addComponentsDir({path: resolve(dir), pathPrefix: false, prefix: options.prefix, extensions: ['vue'], ignore: ['**/parts/**', '**/*.test.ts']})
