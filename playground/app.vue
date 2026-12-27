@@ -13,6 +13,7 @@ const pages = [
   {to: '/inputs', key: 'inputs'},
   {to: '/data', key: 'data'},
   {to: '/shell', key: 'shell'},
+  {to: '/discord', key: 'discord'},
 ] as const
 </script>
 

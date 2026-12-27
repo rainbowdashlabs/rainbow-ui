@@ -7,6 +7,7 @@
 import {computed} from 'vue'
 import type {RouteLocationRaw} from 'vue-router'
 import AppIcon from '../icon/AppIcon.vue'
+import {safeExternalUrl} from '../../util/safeUrl'
 import BaseLink from './BaseLink.vue'
 
 /**
@@ -24,9 +25,7 @@ const props = defineProps<{
   sameTab?: boolean
 }>()
 
-const SAFE_EXTERNAL = /^(https?:|mailto:)/i
-
-const externalHref = computed(() => typeof props.href === 'string' && SAFE_EXTERNAL.test(props.href.trim()) ? props.href : undefined)
+const externalHref = computed(() => safeExternalUrl(props.href, true))
 
 const LINK_CLASSES = 'inline-flex items-center gap-1.5 text-(--link) hover:underline'
 </script>

@@ -18,8 +18,11 @@ export default {
             inputs: 'Inputs',
             data: 'Data',
             shell: 'Shell',
+            discord: 'Discord',
         },
         groups: {
+            pickers: 'Pickers and mentions',
+            messages: 'Message previews',
             typography: 'Typography',
             buttons: 'Buttons',
             badges: 'Badges',
@@ -117,6 +120,13 @@ export default {
             stepTwo: 'Check',
             stepThree: 'Done',
             markdown: '## Rendered text\n\nWith **bold**, `code` and a [link](https://example.org).',
+        },
+        discord: {
+            look: 'Discord look',
+            lookPage: 'Like the page',
+            lookLight: 'Light',
+            lookDark: 'Dark',
+            noChannel: 'No channel',
         },
         shell: {
             kit: 'Kit',

@@ -95,7 +95,7 @@ export function kitLocales(appLocales: unknown[]): {code: string; file: string}[
 
 /**
  * Registers the kit's components and composables for auto-import, adds its stylesheet, Tailwind and
- * its i18n messages.
+ * its i18n messages. Pieces in a `parts` folder only make up other components and stay unregistered.
  * The i18n messages are only registered when the app uses `@nuxtjs/i18n`, which calls the hook.
  */
 export default defineNuxtModule<ModuleOptions>({
@@ -119,7 +119,7 @@ export default defineNuxtModule<ModuleOptions>({
         nuxt.options.vite.optimizeDeps = defu(nuxt.options.vite.optimizeDeps, {include: [...FONTAWESOME_PACKAGES, ...PREBUNDLED_PACKAGES]})
 
         for (const dir of ['../components', '../discord']) {
-            addComponentsDir({path: resolve(dir), pathPrefix: false, prefix: options.prefix, extensions: ['vue']})
+            addComponentsDir({path: resolve(dir), pathPrefix: false, prefix: options.prefix, extensions: ['vue'], ignore: ['**/parts/**', '**/*.test.ts']})
         }
 
         addImportsDir([resolve('../composables'), resolve('../util')])

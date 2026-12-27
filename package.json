@@ -59,6 +59,8 @@
     "@tailwindcss/vite": "^4.2.0",
     "defu": "^6.1.4",
     "diff": "^10.0.1",
+    "emojibase": "^18.0.0",
+    "emojibase-data": "^18.0.0",
     "isomorphic-dompurify": "^4.10.0",
     "marked": "^18.4.4",
     "vue-draggable-plus": "^0.6.1"

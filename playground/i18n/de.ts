@@ -18,8 +18,11 @@ export default {
             inputs: 'Eingaben',
             data: 'Daten',
             shell: 'Rahmen',
+            discord: 'Discord',
         },
         groups: {
+            pickers: 'Auswahl und Erwähnungen',
+            messages: 'Nachrichtenvorschau',
             typography: 'Schrift',
             buttons: 'Schaltflächen',
             badges: 'Abzeichen',
@@ -117,6 +120,13 @@ export default {
             stepTwo: 'Prüfen',
             stepThree: 'Fertig',
             markdown: '## Gerenderter Text\n\nMit **fett**, `Code` und einem [Link](https://example.org).',
+        },
+        discord: {
+            look: 'Discord-Darstellung',
+            lookPage: 'Wie die Seite',
+            lookLight: 'Hell',
+            lookDark: 'Dunkel',
+            noChannel: 'Kein Kanal',
         },
         shell: {
             kit: 'Kit',
