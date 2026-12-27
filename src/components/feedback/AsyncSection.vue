@@ -4,9 +4,9 @@
   -     Copyright (C) RainbowDashLabs and Contributor
   -->
 <script lang="ts" setup>
-import Spinner from '../feedback/Spinner.vue'
-import FailureAlert from '../feedback/FailureAlert.vue'
-import EmptyState from '../feedback/EmptyState.vue'
+import Spinner from './Spinner.vue'
+import FailureAlert from './FailureAlert.vue'
+import EmptyState from './EmptyState.vue'
 import type {Failure} from '../../util/failure'
 
 /**

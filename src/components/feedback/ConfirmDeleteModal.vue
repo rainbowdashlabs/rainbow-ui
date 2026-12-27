@@ -5,7 +5,7 @@
   -->
 <script lang="ts" setup>
 import {useI18n} from 'vue-i18n'
-import Modal from '../feedback/Modal.vue'
+import Modal from './Modal.vue'
 import SecondaryButton from '../button/SecondaryButton.vue'
 import PrimaryButton from '../button/PrimaryButton.vue'
 import ErrorButton from '../button/ErrorButton.vue'

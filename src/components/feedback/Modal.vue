@@ -8,8 +8,8 @@ import {computed, ref, type ComponentPublicInstance} from 'vue'
 import {useI18n} from 'vue-i18n'
 import {DialogContent, DialogOverlay, DialogPortal, DialogRoot} from 'reka-ui'
 import IconButton from '../button/IconButton.vue'
-import ModalBody from '../feedback/ModalBody.vue'
-import {useDialogOverlay} from '../feedback/dialogLayers'
+import ModalBody from './ModalBody.vue'
+import {useDialogOverlay} from './dialogLayers'
 
 /**
  * The dialog behind every screen that asks something on top of a page.

@@ -63,6 +63,9 @@ const SHARED_PACKAGES = [
     '@fortawesome/vue-fontawesome',
 ]
 
+/** Dependencies of the kit that Vite bundles ahead, so the first page drawing one does not reload the dev server. */
+const PREBUNDLED_PACKAGES = ['vue-draggable-plus']
+
 /**
  * FontAwesome keeps its icon library in module state. The server bundle has to inline it, or the kit
  * registers its icons in one copy while the components draw from another and find none.
@@ -113,7 +116,7 @@ export default defineNuxtModule<ModuleOptions>({
         nuxt.options.build.transpile.push('@rainbowdashlabs/rainbow-ui')
         const nitro = nuxt.options.nitro as {externals?: {inline?: string[]}}
         nitro.externals = defu(nitro.externals, {inline: FONTAWESOME_PACKAGES})
-        nuxt.options.vite.optimizeDeps = defu(nuxt.options.vite.optimizeDeps, {include: FONTAWESOME_PACKAGES})
+        nuxt.options.vite.optimizeDeps = defu(nuxt.options.vite.optimizeDeps, {include: [...FONTAWESOME_PACKAGES, ...PREBUNDLED_PACKAGES]})
 
         for (const dir of ['../components', '../discord']) {
             addComponentsDir({path: resolve(dir), pathPrefix: false, prefix: options.prefix, extensions: ['vue']})

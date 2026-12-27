@@ -6,7 +6,7 @@
 <script setup lang="ts">
 import AppIcon from '../icon/AppIcon.vue'
 import {useI18n} from 'vue-i18n'
-import Spinner from '../feedback/Spinner.vue'
+import Spinner from './Spinner.vue'
 
 /**
  * The progress of a save that happens without a button, on a setting kept as soon as it is changed:

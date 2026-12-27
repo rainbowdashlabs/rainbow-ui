@@ -10,6 +10,7 @@ const pages = [
   {to: '/', key: 'overview'},
   {to: '/theme', key: 'theme'},
   {to: '/foundations', key: 'foundations'},
+  {to: '/inputs', key: 'inputs'},
 ] as const
 </script>
 

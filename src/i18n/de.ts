@@ -9,6 +9,14 @@
 export default {
     rui: {
         common: {
+            remove: 'Entfernen',
+            moveUp: 'Nach oben',
+            moveDown: 'Nach unten',
+            datePart: 'Datum',
+            timePart: 'Uhrzeit',
+            endBeforeStart: 'Das Ende darf nicht vor dem Beginn liegen.',
+            selectFile: 'Datei auswählen',
+            noFileSelected: 'Keine Datei ausgewählt',
             close: 'Schließen',
             cancel: 'Abbrechen',
             confirm: 'Bestätigen',
@@ -22,6 +30,19 @@ export default {
             download: 'Herunterladen',
             actions: 'Aktionen',
             error: 'Das hat nicht funktioniert.',
+        },
+        dropdown: {
+            choose: 'Auswahl',
+            clear: 'Auswahl aufheben',
+            search: 'Suche …',
+            selectAll: 'Alle auswählen',
+            selectNone: 'Keine',
+            add: 'Hinzufügen',
+            noResults: 'Keine Ergebnisse',
+        },
+        quantityStepper: {
+            less: 'Eins weniger',
+            more: 'Eins mehr',
         },
         toast: {
             dismiss: 'Hinweis schließen',

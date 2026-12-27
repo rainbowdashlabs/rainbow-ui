@@ -5,8 +5,8 @@
   -->
 <script lang="ts" setup>
 import {DialogContent, DialogOverlay, DialogPortal, DialogRoot} from 'reka-ui'
-import ModalBody from '../feedback/ModalBody.vue'
-import {useDialogOverlay} from '../feedback/dialogLayers'
+import ModalBody from './ModalBody.vue'
+import {useDialogOverlay} from './dialogLayers'
 
 /**
  * A dialog that slides in from the right edge and takes the screen's full height, for a record

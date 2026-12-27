@@ -9,6 +9,14 @@
 export default {
     rui: {
         common: {
+            remove: 'Remove',
+            moveUp: 'Move up',
+            moveDown: 'Move down',
+            datePart: 'Date',
+            timePart: 'Time',
+            endBeforeStart: 'The end must not lie before the start.',
+            selectFile: 'Choose file',
+            noFileSelected: 'No file chosen',
             close: 'Close',
             cancel: 'Cancel',
             confirm: 'Confirm',
@@ -22,6 +30,19 @@ export default {
             download: 'Download',
             actions: 'Actions',
             error: 'That did not work.',
+        },
+        dropdown: {
+            choose: 'Choose',
+            clear: 'Clear selection',
+            search: 'Search …',
+            selectAll: 'Select all',
+            selectNone: 'None',
+            add: 'Add',
+            noResults: 'No results',
+        },
+        quantityStepper: {
+            less: 'One less',
+            more: 'One more',
         },
         toast: {
             dismiss: 'Dismiss notice',

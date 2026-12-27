@@ -5,7 +5,7 @@
   -->
 <script lang="ts" setup>
 import { computed } from 'vue'
-import IconButton from '../button/IconButton.vue'
+import IconButton from './IconButton.vue'
 
 /**
  * An IconButton that renders in the muted text color and shifts to a hover accent.
