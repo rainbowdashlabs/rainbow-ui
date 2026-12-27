@@ -11,6 +11,8 @@ const pages = [
   {to: '/theme', key: 'theme'},
   {to: '/foundations', key: 'foundations'},
   {to: '/inputs', key: 'inputs'},
+  {to: '/data', key: 'data'},
+  {to: '/shell', key: 'shell'},
 ] as const
 </script>
 

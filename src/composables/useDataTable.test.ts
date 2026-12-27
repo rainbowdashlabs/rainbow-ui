@@ -1,0 +1,287 @@
+/*
+ *     SPDX-License-Identifier: AGPL-3.0-only
+ *
+ *     Copyright (C) RainbowDashLabs and Contributor
+ */
+import {mount} from '@vue/test-utils'
+import {defineComponent, nextTick, ref} from 'vue'
+import {beforeEach, describe, expect, it} from 'vitest'
+import {ColumnTypes, type TableColumn} from '../components/table/tableColumn'
+import {emptyTableState, useDataTable, type DataTableApi} from './useDataTable'
+import {localComfortStorage, setComfortStorage} from '../util/comfortStorage'
+import {setHydrationProbe} from './useHydrated'
+
+interface Person {
+    id: number
+    name: string
+    born: string | null
+    shoe: number | null
+    role: string
+    active: boolean
+    groups: string[]
+}
+
+const PEOPLE: Person[] = [
+    {id: 1, name: 'Anna', born: '2015-12-15', shoe: 38, role: 'LEAD', active: true, groups: ['Jugend']},
+    {id: 2, name: 'Ben', born: '2016-01-02', shoe: 42, role: 'MEMBER', active: false, groups: ['Jugend', 'Chor']},
+    {id: 3, name: 'Cara', born: null, shoe: null, role: 'MEMBER', active: true, groups: []},
+]
+
+const COLUMNS: TableColumn<Person>[] = [
+    {key: 'name', label: 'Name', type: ColumnTypes.TEXT, value: p => p.name, pinned: true},
+    {key: 'born', label: 'Geboren', type: ColumnTypes.DATE, value: p => p.born},
+    {key: 'shoe', label: 'Schuhgröße', type: ColumnTypes.NUMBER, value: p => p.shoe},
+    {
+        key: 'role', label: 'Rolle', type: ColumnTypes.ENUM, value: p => p.role,
+        options: [{value: 'LEAD', label: 'Leitung'}, {value: 'MEMBER', label: 'Mitglied'}],
+    },
+    {key: 'active', label: 'Aktiv', type: ColumnTypes.BOOLEAN, value: p => p.active},
+    {key: 'groups', label: 'Gruppen', type: ColumnTypes.TEXT, value: p => p.groups, defaultVisible: false},
+]
+
+function tableOf(id = 'people', state = ref(emptyTableState()), scope?: string, onSetup?: (api: DataTableApi<Person>) => void): DataTableApi<Person> {
+    let api: DataTableApi<Person> | null = null
+    mount(defineComponent({
+        setup() {
+            api = useDataTable<Person>({id, scope, rows: PEOPLE, columns: COLUMNS, rowKey: p => p.id, state})
+            onSetup?.(api as unknown as DataTableApi<Person>)
+            return () => null
+        },
+    }))
+    return api as unknown as DataTableApi<Person>
+}
+
+function names(table: DataTableApi<Person>): string[] {
+    return table.rows.map(row => row.name)
+}
+
+describe('useDataTable', () => {
+    beforeEach(() => {
+        localStorage.clear()
+    })
+
+    it('sorts dates by day rather than by the words shown', () => {
+        const table = tableOf()
+        table.toggleSort('born')
+
+        expect(names(table)).toEqual(['Anna', 'Ben', 'Cara'])
+    })
+
+    it('keeps empty cells last whichever way a column is turned', () => {
+        const table = tableOf()
+        table.toggleSort('shoe')
+        table.toggleSort('shoe')
+
+        expect(names(table)).toEqual(['Ben', 'Anna', 'Cara'])
+    })
+
+    it('sorts options in their own order', () => {
+        const table = tableOf()
+        table.toggleSort('role')
+        table.toggleSort('role')
+
+        expect(names(table)[2]).toBe('Anna')
+    })
+
+    it('offers the labels of an enum and matches its stored values', () => {
+        const table = tableOf()
+        table.openFilter('role')
+
+        expect(table.filterDialog?.choices).toEqual([
+            {value: 'LEAD', label: 'Leitung'},
+            {value: 'MEMBER', label: 'Mitglied'},
+        ])
+        table.setFilter('role', new Set(['LEAD']), false)
+        expect(names(table)).toEqual(['Anna'])
+    })
+
+    it('opens the filter that fits a column type', () => {
+        const table = tableOf()
+
+        table.openFilter('shoe')
+        expect(table.filterDialog?.kind).toBe('number')
+        table.openFilter('born')
+        expect(table.filterDialog?.kind).toBe('date')
+        table.openFilter('active')
+        expect(table.filterDialog?.choices.map(choice => choice.label)).toEqual(['Yes', 'No'])
+        table.closeFilter()
+        expect(table.filterDialog).toBeNull()
+    })
+
+    it('opens on the sort it is given', () => {
+        let api: DataTableApi<Person> | null = null
+        mount(defineComponent({
+            setup() {
+                api = useDataTable<Person>({id: 'sorted', rows: PEOPLE, columns: COLUMNS, rowKey: p => p.id, sort: {key: 'shoe', direction: 'desc'}})
+                return () => null
+            },
+        }))
+
+        expect(names(api as unknown as DataTableApi<Person>)).toEqual(['Ben', 'Anna', 'Cara'])
+    })
+
+    it('sorts before it searches, so narrowing keeps the order', () => {
+        const table = tableOf()
+        table.toggleSort('shoe')
+        table.toggleSort('shoe')
+        table.search = 'a'
+
+        expect(names(table)).toEqual(['Anna', 'Cara'])
+    })
+
+    it('narrows a number column to a range', () => {
+        const table = tableOf()
+        table.setFilter('shoe', new Set(['min:40']), false)
+
+        expect(names(table)).toEqual(['Ben'])
+    })
+
+    it('keeps only the empty cells where only empties are asked for', () => {
+        const table = tableOf()
+        table.setFilter('born', new Set(), true)
+
+        expect(names(table)).toEqual(['Cara'])
+    })
+
+    it('drops the filter of a column taken out of view', () => {
+        const table = tableOf()
+        table.setFilter('shoe', new Set(['min:40']), false)
+        table.setColumnsVisible(['shoe'], false)
+
+        expect(names(table)).toEqual(['Anna', 'Ben', 'Cara'])
+    })
+
+    it('matches any of the things a cell lists', () => {
+        const table = tableOf()
+        table.setColumnsVisible(['groups'], true)
+        table.setFilter('groups', new Set(['Chor']), false)
+
+        expect(names(table)).toEqual(['Ben'])
+    })
+
+    it('never offers a pinned column in the column list', () => {
+        const table = tableOf()
+
+        expect(table.pickerOptions.map(option => option.key)).not.toContain('name')
+    })
+
+    it('remembers chosen columns for the next visit', () => {
+        tableOf('remembered').setColumnsVisible(['groups'], true)
+
+        expect(tableOf('remembered').visibleColumns.map(column => column.key)).toContain('groups')
+        expect(tableOf('elsewhere').visibleColumns.map(column => column.key)).not.toContain('groups')
+    })
+
+    it('keeps every table in the one stored value', () => {
+        tableOf('first').setColumnsVisible(['groups'], true)
+        tableOf('second').setColumnsVisible(['shoe'], false)
+
+        const keys = Object.keys(localStorage)
+        expect(keys).toEqual(['rui_table_columns'])
+    })
+
+    it('keeps the choices of the same table apart for each scope', () => {
+        tableOf('people', undefined, 'guild-1').setColumnsVisible(['groups'], true)
+
+        expect(tableOf('people', undefined, 'guild-1').visibleColumns.map(column => column.key)).toContain('groups')
+        expect(tableOf('people', undefined, 'guild-2').visibleColumns.map(column => column.key)).not.toContain('groups')
+        expect(tableOf('people').visibleColumns.map(column => column.key)).not.toContain('groups')
+    })
+
+    it('reads the remembered choices only once a hydrating page is mounted', async () => {
+        tableOf('hydrating').setColumnsVisible(['groups'], true)
+        setHydrationProbe(() => true)
+        let duringSetup: string[] = []
+        const table = tableOf('hydrating', undefined, undefined, api => {
+            duringSetup = api.visibleColumns.map(column => column.key)
+        })
+        await nextTick()
+        setHydrationProbe(() => false)
+
+        expect(duringSetup).not.toContain('groups')
+        expect(table.visibleColumns.map(column => column.key)).toContain('groups')
+    })
+
+    it('remembers nothing where the app keeps no column choices', () => {
+        setComfortStorage(null)
+        tableOf('declined').setColumnsVisible(['groups'], true)
+
+        expect(localStorage.getItem('rui_table_columns')).toBeNull()
+        setComfortStorage(localComfortStorage)
+    })
+
+    it('follows the state it is handed, such as another tab', async () => {
+        const first = emptyTableState()
+        const second = emptyTableState()
+        second.search = 'ben'
+        const state = ref(first)
+        const table = tableOf('tabs', state)
+
+        state.value = second
+        await nextTick()
+
+        expect(names(table)).toEqual(['Ben'])
+    })
+
+    describe('when the server sorts and filters', () => {
+        function serverTable(): DataTableApi<Person> {
+            let api: DataTableApi<Person> | null = null
+            mount(defineComponent({
+                setup() {
+                    api = useDataTable<Person>({
+                        id: 'server', rows: PEOPLE, columns: COLUMNS, rowKey: p => p.id, serverSide: true,
+                    })
+                    return () => null
+                },
+            }))
+            return api as unknown as DataTableApi<Person>
+        }
+
+        it('shows the rows as given while keeping its sort and filters', () => {
+            const table = serverTable()
+            table.toggleSort('shoe')
+            table.toggleSort('shoe')
+            table.setFilter('role', new Set(['LEAD']), false)
+            table.search = 'ben'
+
+            expect(names(table)).toEqual(['Anna', 'Ben', 'Cara'])
+            expect(table.sortKey).toBe('shoe')
+            expect(table.sortDirection).toBe('desc')
+            expect(table.hasFilter('role')).toBe(true)
+        })
+
+        it('offers only what a column lists as options, not what the page holds', () => {
+            const table = serverTable()
+
+            table.openFilter('role')
+            expect(table.filterDialog?.choices.map(choice => choice.value)).toEqual(['LEAD', 'MEMBER'])
+            table.openFilter('name')
+            expect(table.filterDialog?.choices).toEqual([])
+            table.openFilter('shoe')
+            expect(table.filterDialog?.choices).toEqual([])
+            table.openFilter('active')
+            expect(table.filterDialog?.choices.map(choice => choice.value)).toEqual(['true', 'false'])
+        })
+
+        it('offers the empty choice only where a column marks that the server reads it', () => {
+            const table = serverTable()
+            table.openFilter('born')
+            expect(table.filterDialog?.offersEmpty).toBe(false)
+
+            const own = tableOf()
+            own.openFilter('born')
+            expect(own.filterDialog?.offersEmpty).toBe(true)
+        })
+
+        it('returns the filters standing on the shown columns only', () => {
+            const table = serverTable()
+            table.setFilter('shoe', new Set(['min:40']), false)
+            table.setFilter('born', new Set(), true)
+            table.setFilter('groups', new Set(['Chor']), false)
+
+            expect([...table.standingFilters.keys()]).toEqual(['born', 'shoe'])
+            expect(table.standingFilters.get('born')?.includeEmpty).toBe(true)
+            expect([...table.standingFilters.get('shoe')?.selected ?? []]).toEqual(['min:40'])
+        })
+    })
+})

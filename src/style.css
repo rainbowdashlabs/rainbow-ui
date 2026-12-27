@@ -5,6 +5,9 @@
  */
 @import "tailwindcss";
 
+/** The `prose` classes of rendered text come from the typography plugin. */
+@plugin "@tailwindcss/typography";
+
 @source "./";
 
 /**

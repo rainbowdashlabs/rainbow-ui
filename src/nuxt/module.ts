@@ -64,7 +64,7 @@ const SHARED_PACKAGES = [
 ]
 
 /** Dependencies of the kit that Vite bundles ahead, so the first page drawing one does not reload the dev server. */
-const PREBUNDLED_PACKAGES = ['vue-draggable-plus']
+const PREBUNDLED_PACKAGES = ['vue-draggable-plus', 'marked', 'isomorphic-dompurify', 'diff']
 
 /**
  * FontAwesome keeps its icon library in module state. The server bundle has to inline it, or the kit
