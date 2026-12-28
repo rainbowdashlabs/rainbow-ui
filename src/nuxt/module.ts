@@ -77,6 +77,12 @@ const PREBUNDLED_PACKAGES = ['vue-draggable-plus', 'marked', 'isomorphic-dompuri
  * FontAwesome keeps its icon library in module state. The server bundle has to inline it, or the kit
  * registers its icons in one copy while the components draw from another and find none.
  */
+/**
+ * Files Nitro leaves to Node instead of compiling. Nitro skips everything under `node_modules`, but the kit ships its
+ * server plugin as TypeScript, so its own files are compiled like the app's.
+ */
+export const NITRO_ESBUILD_EXCLUDE = /node_modules\/(?!@rainbowdashlabs\/rainbow-ui\/)/
+
 const FONTAWESOME_PACKAGES = [
     '@fortawesome/fontawesome-svg-core',
     '@fortawesome/free-brands-svg-icons',
@@ -121,8 +127,9 @@ export default defineNuxtModule<ModuleOptions>({
         const {resolve} = createResolver(import.meta.url)
 
         nuxt.options.build.transpile.push('@rainbowdashlabs/rainbow-ui')
-        const nitro = nuxt.options.nitro as {externals?: {inline?: string[]}}
+        const nitro = nuxt.options.nitro as {externals?: {inline?: string[]}, esbuild?: {options?: {exclude?: RegExp}}}
         nitro.externals = defu(nitro.externals, {inline: FONTAWESOME_PACKAGES})
+        nitro.esbuild = defu(nitro.esbuild, {options: {exclude: NITRO_ESBUILD_EXCLUDE}})
         nuxt.options.vite.optimizeDeps = defu(nuxt.options.vite.optimizeDeps, {include: [...FONTAWESOME_PACKAGES, ...PREBUNDLED_PACKAGES]})
         nuxt.options.vite.ssr = defu(nuxt.options.vite.ssr, {external: SERVER_EXTERNAL_PACKAGES})
 
