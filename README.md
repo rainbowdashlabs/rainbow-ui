@@ -66,6 +66,12 @@ shape, every field optional:
 }
 ```
 
+An app adds its own themes with `theme.themes`, keyed like the stock ones and of the same shape
+(`ThemeDefinition`: a label, the colours of both modes and the feels it supports). They are offered
+next to the stock themes, so `defaultTheme` and `enabledThemes` can name them; a key of a stock theme
+replaces it. A translated name goes under `rui.theme.names.<key>` in the app's texts, else the label
+shows.
+
 Users choose within the policy with `ThemeSelector` or `ThemeToggle`; their choice is kept in
 localStorage unless the app sets its own storage with `setThemeStorage`.
 

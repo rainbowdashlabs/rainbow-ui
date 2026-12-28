@@ -4,7 +4,7 @@
  *     Copyright (C) RainbowDashLabs and Contributor
  */
 import {readFileSync} from 'node:fs'
-import {describe, expect, it} from 'vitest'
+import {beforeAll, describe, expect, it} from 'vitest'
 import {policyElement, themeScript, themeStyle} from '../src/theme/document'
 import {backgroundVariables, feelVariables, modeVariables} from '../src/theme/palette'
 import {
@@ -18,7 +18,8 @@ import {
     resolvePolicy,
     themeColors,
 } from '../src/theme/policy'
-import {DEFAULT_THEME, Feel, THEMES} from '../src/theme/themes'
+import {DEFAULT_THEME, Feel, registerThemes, themeDefinition, THEMES, type ThemeDefinition} from '../src/theme/themes'
+import {appThemes} from '../src/nuxt/runtime/appThemes'
 
 /** @vitest-environment node */
 describe('theme policy', () => {
@@ -139,5 +140,32 @@ describe('stylesheet', () => {
         for (const [name, value] of Object.entries(expected)) {
             expect(css.toLowerCase(), name).toContain(`${name}: ${value.toLowerCase()};`)
         }
+    })
+})
+
+describe('app themes', () => {
+    const own: ThemeDefinition = {
+        label: 'App',
+        colors: {...DEFAULT_THEME.colors, light: {...DEFAULT_THEME.colors.light, primary: '#123456'}},
+        supportedFeels: [Feel.CORNERS],
+    }
+    beforeAll(() => registerThemes({app_own: own}))
+
+    it('are offered next to the stock themes and can be the default', () => {
+        expect(offeredThemes(DEFAULT_POLICY)).toEqual([...Object.keys(THEMES), 'app_own'])
+        expect(defaultTheme(resolvePolicy({defaultTheme: 'app_own'}))).toBe('app_own')
+        expect(effectiveTheme(resolvePolicy({enabledThemes: ['app_own']}), 'app_own')).toBe('app_own')
+    })
+
+    it('bring their own colours and feels', () => {
+        expect(themeColors('app_own', null).light.primary).toBe('#123456')
+        expect(offeredFeels(DEFAULT_POLICY, 'app_own')).toEqual([Feel.CORNERS])
+        expect(themeDefinition('app_own')?.label).toBe('App')
+    })
+
+    it('are read from the runtime config, which may lack them', () => {
+        expect(appThemes({themes: {app_own: own}})).toEqual({app_own: own})
+        expect(appThemes(undefined)).toEqual({})
+        expect(themeDefinition('toString')).toBeUndefined()
     })
 })

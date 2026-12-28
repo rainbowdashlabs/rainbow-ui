@@ -3,6 +3,8 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
+import {appSetting} from '../util/appSetting'
+
 /** How sharp the corners are drawn. */
 export const Feel = {ROUNDED: 'ROUNDED', CORNERS: 'CORNERS'} as const
 export type FeelValue = (typeof Feel)[keyof typeof Feel]
@@ -501,6 +503,28 @@ export const THEMES: Record<string, ThemeDefinition> = {
         },
         supportedFeels: [Feel.ROUNDED, Feel.CORNERS],
     },
+}
+
+const appThemes = appSetting<Readonly<Record<string, ThemeDefinition>>>({})
+
+/**
+ * Sets an app's own themes, offered next to the stock ones, so the policy, the picker and the page
+ * colours know them. A key of a stock theme replaces it. The Nuxt module does this with the themes of
+ * its `theme.themes` option while the app starts.
+ */
+export function registerThemes(themes: Record<string, ThemeDefinition>): void {
+    appThemes.set({...themes})
+}
+
+/** Every theme by key: the stock ones first, then the app's own. */
+export function allThemes(): Record<string, ThemeDefinition> {
+    return {...THEMES, ...appThemes.get()}
+}
+
+/** One theme, stock or the app's own. */
+export function themeDefinition(key: string): ThemeDefinition | undefined {
+    const themes = allThemes()
+    return Object.prototype.hasOwnProperty.call(themes, key) ? themes[key] : undefined
 }
 
 /** How the page picks light or dark: following the system, or fixed to one of them. */
