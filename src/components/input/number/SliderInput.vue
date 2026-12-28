@@ -51,9 +51,9 @@ const percentage = computed(() =>
         :style="{
         background: disabled
           ? undefined
-          : `linear-gradient(to right, var(--color-primary) ${percentage}%, var(--color-bg-light-accent) ${percentage}%)`,
+          : `linear-gradient(to right, var(--color-primary) ${percentage}%, var(--field-border) ${percentage}%)`,
       }"
-        class="w-full h-2 rounded-full appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-bg-light-accent dark:bg-bg-dark-accent"
+        class="w-full h-2 rounded-full appearance-none cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed bg-(--field-border)"
         type="range"
     />
     <input
@@ -64,7 +64,7 @@ const percentage = computed(() =>
         :max="max"
         :min="min"
         :step="step"
-        class="w-16 shrink-0 px-2 py-1 text-sm text-center rounded-theme border border-bg-light-accent bg-bg-light text-(--text) outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed dark:border-bg-dark-accent dark:bg-bg-dark scheme-light dark:scheme-dark"
+        class="w-16 shrink-0 px-2 py-1 text-sm text-center rounded-theme border border-(--field-border) bg-(--field-bg) text-(--text) outline-none focus:border-primary focus:ring-1 focus:ring-primary disabled:opacity-50 disabled:cursor-not-allowed scheme-light dark:scheme-dark"
         type="number"
     />
   </div>

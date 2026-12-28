@@ -71,12 +71,11 @@ defineExpose({focus})
         :disabled="disabled"
         :placeholder="placeholder"
         type="search"
-        class="w-full pl-10 pr-9 py-2 rounded-theme border-2 border-primary bg-bg-light text-(--text)
+        class="w-full pl-10 pr-9 py-2 rounded-theme border-2 border-primary bg-(--field-bg) text-(--text)
                placeholder:text-(--text-muted)
                transition-colors duration-150 outline-none
                focus:ring-2 focus:ring-primary/30
-               disabled:opacity-50 disabled:cursor-not-allowed
-               dark:bg-bg-dark"
+               disabled:opacity-50 disabled:cursor-not-allowed"
     />
     <button
         v-if="model"

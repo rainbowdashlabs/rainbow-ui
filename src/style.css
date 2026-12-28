@@ -83,6 +83,8 @@
     --text-muted: #666666;
     --border: #c0c0c0;
     --link: var(--color-primary);
+    --field-bg: color-mix(in srgb, #ffffff 55%, var(--bg));
+    --field-border: color-mix(in srgb, var(--text) 60%, var(--bg));
 
     color-scheme: light dark;
     font-family: var(--font-sans);
@@ -98,6 +100,8 @@
         --text-muted: #9ca3af;
         --border: #3a3a3a;
         --link: var(--color-primary);
+        --field-bg: color-mix(in srgb, var(--text) 6%, var(--bg));
+        --field-border: color-mix(in srgb, var(--text) 50%, var(--bg));
     }
 }
 
@@ -108,6 +112,8 @@
     --text-muted: #9ca3af;
     --border: #3a3a3a;
     --link: var(--color-primary);
+    --field-bg: color-mix(in srgb, var(--text) 6%, var(--bg));
+    --field-border: color-mix(in srgb, var(--text) 50%, var(--bg));
 
     color-scheme: dark;
 }
@@ -128,6 +134,8 @@
     color-scheme: light;
     color: var(--text);
     background: var(--bg);
+    --field-bg: color-mix(in srgb, #ffffff 55%, var(--bg));
+    --field-border: color-mix(in srgb, var(--text) 60%, var(--bg));
 }
 
 body {

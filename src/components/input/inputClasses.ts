@@ -3,11 +3,14 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
-/** The frame every bordered field shares: border, background, text colour and the dark theme. */
+/**
+ * The frame every bordered field shares: border, background and text colour. The field colours
+ * follow light and dark by themselves, and the border keeps at least 3:1 against the page in every
+ * theme, so a field stays visible on any background.
+ */
 const BORDERED_FRAME =
-    'rounded-theme border border-bg-light-accent bg-bg-light text-(--text)' +
-    ' transition-colors duration-150 outline-none' +
-    ' dark:border-bg-dark-accent dark:bg-bg-dark'
+    'rounded-theme border border-(--field-border) bg-(--field-bg) text-(--text)' +
+    ' transition-colors duration-150 outline-none'
 
 /**
  * Canonical class list for the standard bordered text-style field
