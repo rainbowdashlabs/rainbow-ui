@@ -6,20 +6,13 @@ components, Discord building blocks and lint rules.
 The package ships its source. Apps compile the `.vue` and `.ts` files with their own Vite, so there
 is no build step in the kit and a change here is live in the app at once.
 
-## Using it locally
+## Installing
 
-The kit is not published to npm yet. Apps depend on the checkout by path:
-
-```json
-{
-  "dependencies": {
-    "@rainbowdashlabs/rainbow-ui": "file:../../library/rainbow-ui"
-  }
-}
+```sh
+npm install @rainbowdashlabs/rainbow-ui
 ```
 
-Adjust the relative path to where the app lives next to this repository. Then add the module to
-`nuxt.config.ts`:
+Then add the module to `nuxt.config.ts`:
 
 ```ts
 export default defineNuxtConfig({
@@ -33,8 +26,15 @@ the kit's German and English texts into `@nuxtjs/i18n` for the app's German and 
 which it reads from the top-level `i18n` key of `nuxt.config.ts`. Apps that add Tailwind or the
 stylesheet themselves switch that off with `tailwind: false` or `css: false`.
 
-An app whose CI cannot see this repository next to it does not build its frontend in CI until the
-kit is released.
+To work on the kit and an app together, the app can depend on the checkout by path instead:
+
+```json
+{
+  "dependencies": {
+    "@rainbowdashlabs/rainbow-ui": "file:../../library/rainbow-ui"
+  }
+}
+```
 
 ## Theme
 
@@ -233,6 +233,13 @@ nix-shell --run 'npm run verify'
 `npm run dev` starts the playground, the style guide of every component in both languages.
 `npm run verify` runs the type checks, the kit's own lint, the tests and the playground build, as CI
 does.
+
+## Releasing
+
+Raise `version` in `package.json` on main, then push a tag `v<version>` on that commit.
+The publish workflow checks that the tag is on main and matches the version, runs `npm run verify` and
+publishes to npm with provenance. It uses the `NPM_TOKEN` secret while that exists; once trusted
+publishing is set up on npm for this workflow, the secret is removed and the workflow publishes without it.
 
 ## License
 
