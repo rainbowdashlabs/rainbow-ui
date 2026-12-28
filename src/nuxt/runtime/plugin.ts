@@ -14,6 +14,8 @@ import {initTheme} from '../../composables/useTheme'
 import {registerKitIcons} from '../../icons'
 import {readPagePolicy} from '../../theme/document'
 import type {ThemePolicyLayer} from '../../theme/policy'
+import {appThemes} from './appThemes'
+import {registerThemes} from '../../theme/themes'
 import {followModifierKeys} from '../../util/modifierKeys'
 
 /**
@@ -29,6 +31,7 @@ export default defineNuxtPlugin(nuxtApp => {
     registerKitIcons()
     setLinkComponent(NuxtLink)
     setPageTitleWriter(title => useHead({title: computed(title)}))
+    registerThemes(appThemes(useRuntimeConfig().public.rainbowUi))
     if (import.meta.server) return
     setHydrationProbe(() => nuxtApp.isHydrating ?? false)
     const base = (useRuntimeConfig().public.rainbowUi as {themePolicy?: ThemePolicyLayer} | undefined)?.themePolicy ?? {}

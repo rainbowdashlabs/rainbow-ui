@@ -7,6 +7,8 @@ import {type RendererPlugin, useRuntimeConfig} from 'nuxt/server'
 import {policyElement, themeScript, themeStyle} from '../../../theme/document'
 import {createPolicySource, endpointUrl} from '../../../theme/endpoint'
 import type {ThemePolicyLayer} from '../../../theme/policy'
+import {registerThemes} from '../../../theme/themes'
+import {appThemes} from '../appThemes'
 
 const policyFor = createPolicySource()
 
@@ -22,6 +24,7 @@ export default (({hooks}) => {
         const kit = config.rainbowUi as {themeEndpoint?: string; backendUrl?: string} | undefined
         const backendUrl = kit?.backendUrl || (config.backendUrl as string | undefined) || ''
         const base = (config.public.rainbowUi as {themePolicy?: ThemePolicyLayer} | undefined)?.themePolicy ?? {}
+        registerThemes(appThemes(config.public.rainbowUi))
         const policy = await policyFor(base, endpointUrl(kit?.themeEndpoint ?? '', backendUrl))
         html.head.unshift(themeScript(policy))
         html.head.push(themeStyle(policy), policyElement(policy))

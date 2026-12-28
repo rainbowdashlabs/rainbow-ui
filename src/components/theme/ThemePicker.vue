@@ -9,7 +9,7 @@ import {useI18n} from 'vue-i18n'
 import BareButton from '../button/BareButton.vue'
 import {useTheme} from '../../composables/useTheme'
 import {themeColors} from '../../theme/policy'
-import {THEMES} from '../../theme/themes'
+import {themeDefinition} from '../../theme/themes'
 
 /**
  * The themes the policy offers as a grid of swatches, the active one checked.
@@ -27,7 +27,7 @@ const entries = computed(() => offeredThemes.value.map(key => {
   const nameKey = `rui.theme.names.${key}`
   return {
     key,
-    name: te(nameKey) ? t(nameKey) : THEMES[key]?.label ?? key,
+    name: te(nameKey) ? t(nameKey) : themeDefinition(key)?.label ?? key,
     swatches: [colors.primary, colors.secondary, colors.success, colors.error],
   }
 }))

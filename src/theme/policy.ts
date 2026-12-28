@@ -3,7 +3,7 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
-import {DEFAULT_THEME_KEY, Feel, FEELS, type FeelValue, isFeel, type ModeColors, type ThemeColors, THEMES} from './themes'
+import {DEFAULT_THEME, DEFAULT_THEME_KEY, Feel, FEELS, type FeelValue, isFeel, type ModeColors, type ThemeColors, allThemes, themeDefinition} from './themes'
 
 /**
  * What an app decided about how it looks, as its backend serves it from the theme endpoint.
@@ -53,7 +53,7 @@ const MODE_TOKENS = [
 const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/
 
 function isTheme(key: unknown): key is string {
-    return typeof key === 'string' && Object.prototype.hasOwnProperty.call(THEMES, key)
+    return typeof key === 'string' && themeDefinition(key) !== undefined
 }
 
 function intersect(current: string[], next: string[]): string[] {
@@ -96,7 +96,7 @@ export function resolvePolicy(...layers: (ThemePolicyLayer | null | undefined)[]
 export function offeredThemes(policy: ThemePolicy): string[] {
     if (!policy.allowUserTheme) return [defaultTheme(policy)]
     const enabled = policy.enabledThemes.filter(isTheme)
-    return enabled.length > 0 ? enabled : Object.keys(THEMES)
+    return enabled.length > 0 ? enabled : Object.keys(allThemes())
 }
 
 /** The policy's default theme, or the first enabled one when the default is not enabled. */
@@ -117,7 +117,7 @@ export function effectiveTheme(policy: ThemePolicy, chosen: string | null | unde
 /** The feels somebody may pick for a theme: none when the policy locks it, else what the theme supports. */
 export function offeredFeels(policy: ThemePolicy, theme: string): FeelValue[] {
     if (policy.lockFeel) return []
-    return THEMES[theme]?.supportedFeels ?? [...FEELS]
+    return themeDefinition(theme)?.supportedFeels ?? [...FEELS]
 }
 
 /**
@@ -126,7 +126,7 @@ export function offeredFeels(policy: ThemePolicy, theme: string): FeelValue[] {
  */
 export function effectiveFeel(policy: ThemePolicy, theme: string, chosen: FeelValue | null | undefined): FeelValue {
     const wanted = !policy.lockFeel && isFeel(chosen) ? chosen : policy.defaultFeel
-    const supported = THEMES[theme]?.supportedFeels ?? [wanted]
+    const supported = themeDefinition(theme)?.supportedFeels ?? [wanted]
     return supported.includes(wanted) ? wanted : supported[0] ?? Feel.ROUNDED
 }
 
@@ -169,7 +169,7 @@ export function parseCustomColors(json: string | null | undefined): CustomThemeC
 
 /** A theme's colours with the custom colours laid over them; an unknown theme is the stock one. */
 export function themeColors(theme: string, custom: CustomThemeColors | null): ThemeColors {
-    const base = THEMES[theme]?.colors ?? THEMES[DEFAULT_THEME_KEY]!.colors
+    const base = themeDefinition(theme)?.colors ?? DEFAULT_THEME.colors
     if (!custom) return base
     return {
         bgLight: custom.bgLight ?? base.bgLight,

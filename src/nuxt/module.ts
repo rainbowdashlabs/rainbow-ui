@@ -16,6 +16,7 @@ import {
 import tailwindcss from '@tailwindcss/vite'
 import {defu} from 'defu'
 import type {ThemePolicyLayer} from '../theme/policy'
+import type {ThemeDefinition} from '../theme/themes'
 
 /**
  * Options of the rainbow-ui Nuxt module, set under `rainbowUi` in `nuxt.config.ts`.
@@ -41,6 +42,8 @@ export interface ThemeModuleOptions {
     endpoint: string
     /** The app's own policy, beneath what the endpoint returns, e.g. the themes it offers at all. */
     policy: ThemePolicyLayer
+    /** The app's own themes by key, offered next to the stock ones. */
+    themes?: Record<string, ThemeDefinition>
 }
 
 type RegisterI18nModule = Parameters<ModuleHooks['i18n:registerModule']>[0]
@@ -121,7 +124,7 @@ export default defineNuxtModule<ModuleOptions>({
         prefix: '',
         css: true,
         tailwind: true,
-        theme: {endpoint: '', policy: {}},
+        theme: {endpoint: '', policy: {}, themes: {}},
     },
     setup(options, nuxt) {
         const {resolve} = createResolver(import.meta.url)
@@ -162,6 +165,7 @@ export default defineNuxtModule<ModuleOptions>({
         }
         nuxt.options.runtimeConfig.public.rainbowUi = {
             themePolicy: options.theme.policy,
+            themes: options.theme.themes ?? {},
             ...(nuxt.options.runtimeConfig.public.rainbowUi as object | undefined),
         }
 
