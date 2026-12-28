@@ -3,6 +3,8 @@
  *
  *     Copyright (C) RainbowDashLabs and Contributor
  */
+import {PLAYGROUND_THEME} from './theme'
+
 /**
  * Style guide of the kit: consumes the module by path, shows every component in both languages.
  */
@@ -20,7 +22,7 @@ export default defineNuxtConfig({
         detectBrowserLanguage: {useCookie: true, cookieKey: 'i18n_locale'},
     },
     rainbowUi: {
-        theme: {endpoint: '/api/theme', policy: {}},
+        theme: {endpoint: '/api/theme', policy: {}, themes: {playground: PLAYGROUND_THEME}},
     },
     devtools: {enabled: false},
 })
