@@ -1,0 +1,8 @@
+{
+  "path": ["src", "lint"],
+  "format": ["typescript", "vue", "javascript"],
+  "minLines": 10,
+  "ignore": ["**/*.d.ts", "**/*.test.ts"],
+  "reporters": ["console"],
+  "threshold": 0.6
+}

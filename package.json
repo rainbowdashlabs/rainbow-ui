@@ -1,0 +1,125 @@
+{
+  "name": "@rainbowdashlabs/rainbow-ui",
+  "version": "0.0.0",
+  "description": "Shared UI kit for RainbowDashLabs apps: tokens, theming, components and Discord building blocks for Vue and Nuxt",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rainbowdashlabs/rainbow-ui.git"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./nuxt": "./src/nuxt/module.ts",
+    "./style.css": "./src/style.css",
+    "./discord": "./src/discord/index.ts",
+    "./theme": "./src/theme/index.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./lint": "./lint/eslint.mjs",
+    "./lint/plugin": "./lint/plugin.mjs"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "lint",
+    "!lint/test"
+  ],
+  "scripts": {
+    "dev": "nuxi dev playground",
+    "build:playground": "nuxi build playground",
+    "prepare:playground": "nuxi prepare playground",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json && nuxi typecheck playground",
+    "test": "vitest run",
+    "verify": "npm run typecheck && npm run lint && npm run test && npm run build:playground",
+    "lint": "node lint/cli/main.mjs"
+  },
+  "peerDependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.2.0",
+    "@fortawesome/vue-fontawesome": "^3.2.0",
+    "@nuxtjs/i18n": "^10.4.0",
+    "@vueuse/core": "^15.0.0",
+    "eslint": "^10.15.0",
+    "nuxt": "^4.7.0",
+    "openapi-typescript": "^7.13.0",
+    "reka-ui": "^2.10.0",
+    "tailwindcss": "^4.2.0",
+    "vue": "^3.5.0",
+    "vue-i18n": "^11.4.0",
+    "vue-router": "^5.0.0"
+  },
+  "peerDependenciesMeta": {
+    "nuxt": {
+      "optional": true
+    },
+    "@nuxtjs/i18n": {
+      "optional": true
+    },
+    "vue-router": {
+      "optional": true
+    },
+    "eslint": {
+      "optional": true
+    },
+    "openapi-typescript": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "@eslint/js": "^10.0.1",
+    "@fortawesome/free-brands-svg-icons": "^7.2.0",
+    "@fortawesome/free-solid-svg-icons": "^7.2.0",
+    "@intlify/eslint-plugin-vue-i18n": "^4.5.1",
+    "@intlify/message-compiler": "^11.7.1",
+    "@nuxt/kit": "^4.7.0",
+    "@tailwindcss/typography": "^0.5.20",
+    "@tailwindcss/vite": "^4.2.0",
+    "@typescript-eslint/parser": "^8.77.0",
+    "defu": "^6.1.4",
+    "diff": "^10.0.1",
+    "emojibase": "^18.0.0",
+    "emojibase-data": "^18.0.0",
+    "eslint-plugin-import-x": "^4.20.4",
+    "eslint-plugin-vue": "^10.14.0",
+    "eslint-plugin-vuejs-accessibility": "^2.6.3",
+    "globals": "^17.15.1",
+    "isomorphic-dompurify": "^4.10.0",
+    "jiti": "^2.7.0",
+    "jscpd": "^5.4.4",
+    "jsonc-eslint-parser": "^3.3.2",
+    "marked": "^18.4.4",
+    "typescript-eslint": "^8.77.0",
+    "vue-draggable-plus": "^0.6.1",
+    "vue-eslint-parser": "^10.5.1"
+  },
+  "devDependencies": {
+    "@fortawesome/fontawesome-svg-core": "^7.2.0",
+    "@fortawesome/vue-fontawesome": "^3.2.0",
+    "@nuxtjs/i18n": "^10.4.0",
+    "@types/diff": "^7.0.2",
+    "@types/node": "^24.0.0",
+    "@vitejs/plugin-vue": "^6.0.0",
+    "@vue/test-utils": "^2.4.11",
+    "@vueuse/core": "^15.0.0",
+    "eslint": "^10.17.0",
+    "happy-dom": "^21.0.0",
+    "nuxt": "^4.7.1",
+    "openapi-typescript": "^7.13.0",
+    "reka-ui": "^2.10.5",
+    "tailwindcss": "^4.2.4",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0",
+    "vue": "^3.5.32",
+    "vue-i18n": "^11.4.12",
+    "vue-router": "^5.0.0",
+    "vue-tsc": "^3.2.7"
+  },
+  "bin": {
+    "rainbow-lint": "./lint/cli/main.mjs",
+    "rainbow-api-types": "./lint/cli/api-types-main.mjs"
+  },
+  "overrides": {
+    "openapi-typescript": {
+      "typescript": "$typescript"
+    }
+  }
+}
