@@ -13,6 +13,7 @@ import {ALL_COMPONENT_KINDS, componentCharacters, componentMessageIssues, countC
 import JsonPanel from './JsonPanel.vue'
 import ComponentList from './parts/ComponentList.vue'
 import {provideComponentEditor} from './componentContext'
+import {provideEditorDisabled} from './editorDisabled'
 import {useDraft} from './draft'
 import {useEditorLabels, type DiscordEditorLabelsInput} from './editorLabels'
 import {useIssues} from './issueText'
@@ -33,7 +34,9 @@ const props = withDefaults(defineProps<{
   reserved?: number
   /** Texts to show in place of the kit's. */
   labels?: DiscordEditorLabelsInput
-}>(), {allowed: () => ALL_COMPONENT_KINDS, reserved: 0, labels: undefined})
+  /** Locks every field and block, for an app that is busy saving. */
+  disabled?: boolean
+}>(), {allowed: () => ALL_COMPONENT_KINDS, reserved: 0, labels: undefined, disabled: false})
 
 const components = defineModel<TopLevelComponent[]>({required: true})
 
@@ -45,6 +48,7 @@ const count = computed(() => countComponents(draft.value) + props.reserved)
 const characters = computed(() => componentCharacters(draft.value))
 
 provideComponentEditor(() => props.allowed, () => DISCORD_LIMITS.components - count.value)
+provideEditorDisabled(() => props.disabled)
 
 const allIssues = computed(() => componentMessageIssues(draft.value, props.allowed, props.reserved))
 const marks = useIssues(() => allIssues.value)
@@ -66,7 +70,7 @@ defineExpose({valid, issues: allIssues})
 </script>
 
 <template>
-  <div class="flex flex-col gap-4" data-testid="components-editor">
+  <fieldset :disabled="disabled" class="m-0 flex min-w-0 flex-col gap-4 border-0 p-0" data-testid="components-editor">
     <TabBar v-model="view" :tabs="tabs"/>
 
     <template v-if="view === 'blocks'">
@@ -83,5 +87,5 @@ defineExpose({valid, issues: allIssues})
     </template>
 
     <JsonPanel v-else v-model="draft" :parse="parseComponents"/>
-  </div>
+  </fieldset>
 </template>

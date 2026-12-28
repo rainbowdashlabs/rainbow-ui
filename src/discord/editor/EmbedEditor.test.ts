@@ -6,6 +6,7 @@
 import {mount} from '@vue/test-utils'
 import {describe, expect, it} from 'vitest'
 import {nextTick} from 'vue'
+import DragList from '../../components/input/DragList.vue'
 import type {EmbedMessage} from '../payload'
 import EmbedEditor from './EmbedEditor.vue'
 
@@ -105,5 +106,14 @@ describe('EmbedEditor', () => {
         await panel.setValue('{"embeds": 3')
         expect(wrapper.get('[data-testid="json-problem"]').text()).not.toBe('')
         expect(latest(wrapper)).toEqual({content: 'hi', embeds: [{title: 'Pasted'}]})
+    })
+
+    it('locks every block and field list while disabled', () => {
+        const message: EmbedMessage = {embeds: [{fields: [{name: 'a', value: 'b'}, {name: 'c', value: 'd'}]}, {}]}
+        const lists = (props: Record<string, unknown>) => editor(message, props).findAllComponents(DragList)
+
+        expect(lists({disabled: true}).map(list => (list.props() as {disabled?: boolean}).disabled)).toEqual([true, true])
+        expect(lists({}).map(list => (list.props() as {disabled?: boolean}).disabled)).toEqual([false, false])
+        expect(editor(message, {disabled: true}).get('fieldset').attributes()).toHaveProperty('disabled')
     })
 })

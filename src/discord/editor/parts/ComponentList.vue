@@ -6,6 +6,7 @@
 <script lang="ts" setup>
 import {computed} from 'vue'
 import DragList from '../../../components/input/DragList.vue'
+import {useEditorDisabled} from '../editorDisabled'
 import type {AnyComponent} from '../../types'
 import type {ComponentKind, DiscordIssue} from '../../validate'
 import ComponentAddMenu from './ComponentAddMenu.vue'
@@ -30,11 +31,12 @@ const components = defineModel<AnyComponent[]>({required: true})
 const {allowed} = useComponentEditor()
 const keyOf = useObjectKeys()
 const offered = computed(() => offeredChildren(props.parent, allowed.value))
+const locked = useEditorDisabled()
 </script>
 
 <template>
   <div class="flex flex-col gap-2">
-    <DragList v-slot="{item, index}" :items="components" :key-fn="keyOf" @reorder="(from, to) => moved(components, from, to)">
+    <DragList v-slot="{item, index}" :disabled="locked" :items="components" :key-fn="keyOf" @reorder="(from, to) => moved(components, from, to)">
       <ComponentBlock
           :issues="issues"
           :model-value="item"

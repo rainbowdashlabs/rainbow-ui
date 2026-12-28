@@ -19,6 +19,7 @@ import DiscordMarkdownField from './DiscordMarkdownField.vue'
 import JsonPanel from './JsonPanel.vue'
 import EmbedCard from './parts/EmbedCard.vue'
 import {moved, useDraft, useObjectKeys} from './draft'
+import {provideEditorDisabled} from './editorDisabled'
 import {useEditorLabels, type DiscordEditorLabelsInput} from './editorLabels'
 import {useIssues} from './issueText'
 
@@ -41,6 +42,8 @@ const props = defineProps<{
   mentions?: MentionContext
   /** Texts to show in place of the kit's. */
   labels?: DiscordEditorLabelsInput
+  /** Locks every field and block, for an app that is busy saving. */
+  disabled?: boolean
 }>()
 
 const message = defineModel<EmbedMessage>({required: true})
@@ -49,6 +52,7 @@ const texts = useEditorLabels(() => props.labels)
 const draft = useDraft(message)
 const keyOf = useObjectKeys()
 const view = ref('blocks')
+const locked = provideEditorDisabled(() => props.disabled)
 
 const allIssues = computed(() => embedMessageIssues(draft.value, {allowed: props.allowed, withoutContent: props.withoutContent}))
 const marks = useIssues(() => allIssues.value)
@@ -75,7 +79,7 @@ defineExpose({valid, issues: allIssues})
 </script>
 
 <template>
-  <div class="flex flex-col gap-4" data-testid="embed-editor">
+  <fieldset :disabled="disabled" class="m-0 flex min-w-0 flex-col gap-4 border-0 p-0" data-testid="embed-editor">
     <TabBar v-model="view" :tabs="tabs"/>
 
     <template v-if="view === 'blocks'">
@@ -83,7 +87,7 @@ defineExpose({valid, issues: allIssues})
         <DiscordMarkdownField v-model="content" :limit="DISCORD_LIMITS.content" :mentions="mentions"/>
       </LabelledField>
 
-      <DragList v-slot="{item: embed, index}" :items="draft.embeds" :key-fn="keyOf" @reorder="(from, to) => moved(draft.embeds, from, to)">
+      <DragList v-slot="{item: embed, index}" :disabled="locked" :items="draft.embeds" :key-fn="keyOf" @reorder="(from, to) => moved(draft.embeds, from, to)">
         <div :class="marks.within('embeds', index) ? 'border-error' : 'border-(--border)'" class="flex flex-1 flex-col gap-2 rounded-theme border p-3">
           <div class="flex items-center justify-between">
             <span class="text-sm font-semibold">{{ texts.embed(index + 1) }}</span>
@@ -112,5 +116,5 @@ defineExpose({valid, issues: allIssues})
     </template>
 
     <JsonPanel v-else v-model="draft" :parse="parseEmbedMessage"/>
-  </div>
+  </fieldset>
 </template>

@@ -8,6 +8,7 @@ import {computed} from 'vue'
 import IconButton from '../../../components/button/IconButton.vue'
 import SecondaryButton from '../../../components/button/SecondaryButton.vue'
 import DragList from '../../../components/input/DragList.vue'
+import {useEditorDisabled} from '../editorDisabled'
 import LabelledField from '../../../components/input/LabelledField.vue'
 import TextInput from '../../../components/input/text/TextInput.vue'
 import CheckboxInput from '../../../components/input/toggle/CheckboxInput.vue'
@@ -30,12 +31,13 @@ const labels = useEditorLabels()
 const marks = useIssues(() => props.issues)
 const keyOf = useObjectKeys()
 const full = computed(() => items.value.length >= DISCORD_LIMITS.galleryItems)
+const locked = useEditorDisabled()
 </script>
 
 <template>
   <div class="flex flex-col gap-2">
     <p v-if="marks.message(...path)" class="text-xs text-error">{{ marks.message(...path) }}</p>
-    <DragList v-slot="{item, index}" :items="items" :key-fn="keyOf" @reorder="(from, to) => moved(items, from, to)">
+    <DragList v-slot="{item, index}" :disabled="locked" :items="items" :key-fn="keyOf" @reorder="(from, to) => moved(items, from, to)">
       <div class="flex flex-1 flex-col gap-2">
         <div class="flex items-end gap-2">
           <LabelledField :error="marks.message(...path, index, 'media', 'url')" :label="labels.url" class="flex-1">
