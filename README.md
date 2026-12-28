@@ -238,8 +238,7 @@ does.
 
 Raise `version` in `package.json` on main, then push a tag `v<version>` on that commit.
 The publish workflow checks that the tag is on main and matches the version, runs `npm run verify` and
-publishes to npm with provenance. It uses the `NPM_TOKEN` secret while that exists; once trusted
-publishing is set up on npm for this workflow, the secret is removed and the workflow publishes without it.
+publishes to npm with provenance through npm's trusted publishing, so it needs no token.
 
 ## License
 

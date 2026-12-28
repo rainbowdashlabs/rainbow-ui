@@ -22,7 +22,6 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          registry-url: https://registry.npmjs.org
       - name: Check that the tag matches the package version
         run: |
           version="$(node -p "require('./package.json').version")"
@@ -33,10 +32,5 @@ jobs:
       - run: npm ci
       - run: npm run prepare:playground
       - run: npm run verify
-      - name: Use the npm token while trusted publishing is not set up
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        if: env.NPM_TOKEN != ''
-        run: echo "NODE_AUTH_TOKEN=$NPM_TOKEN" >> "$GITHUB_ENV"
       - name: Publish
         run: npm publish --access public --provenance
