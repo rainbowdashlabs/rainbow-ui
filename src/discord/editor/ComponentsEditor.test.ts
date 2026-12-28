@@ -6,6 +6,7 @@
 import {mount} from '@vue/test-utils'
 import {describe, expect, it} from 'vitest'
 import {nextTick} from 'vue'
+import DragList from '../../components/input/DragList.vue'
 import {ButtonStyle, ComponentType, type TopLevelComponent} from '../types'
 import ComponentsEditor from './ComponentsEditor.vue'
 
@@ -86,5 +87,20 @@ describe('ComponentsEditor', () => {
         await wrapper.findAll('[data-testid="component-remove"]')[0]!.trigger('click')
         await nextTick()
         expect(latest(wrapper)).toEqual([{type: ComponentType.SEPARATOR}])
+    })
+
+    it('locks the lists of nested blocks while disabled', () => {
+        const message: TopLevelComponent[] = [{
+            type: ComponentType.CONTAINER,
+            components: [
+                {type: ComponentType.TEXT_DISPLAY, content: 'hi'},
+                {type: ComponentType.MEDIA_GALLERY, items: [{media: {url: 'https://cdn.example/a.png'}}]},
+                {type: ComponentType.ACTION_ROW, components: [{type: ComponentType.BUTTON, style: ButtonStyle.LINK, label: 'Docs', url: 'https://docs.example'}]},
+            ],
+        }]
+        const states = (props: Record<string, unknown>) => editor(message, props).findAllComponents(DragList).map(list => (list.props() as {disabled?: boolean}).disabled)
+
+        expect(states({disabled: true})).toEqual([true, true, true, true])
+        expect(states({})).toEqual([false, false, false, false])
     })
 })

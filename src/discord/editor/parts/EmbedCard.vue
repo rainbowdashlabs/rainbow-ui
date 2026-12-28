@@ -9,6 +9,7 @@ import IconButton from '../../../components/button/IconButton.vue'
 import SecondaryButton from '../../../components/button/SecondaryButton.vue'
 import ColorInput from '../../../components/input/ColorInput.vue'
 import DragList from '../../../components/input/DragList.vue'
+import {useEditorDisabled} from '../editorDisabled'
 import LabelledField from '../../../components/input/LabelledField.vue'
 import TextInput from '../../../components/input/text/TextInput.vue'
 import CheckboxInput from '../../../components/input/toggle/CheckboxInput.vue'
@@ -108,6 +109,7 @@ function blockInvalid(block: EmbedBlock): true | undefined {
 }
 
 const optional = (value: string) => value || undefined
+const locked = useEditorDisabled()
 </script>
 
 <template>
@@ -177,7 +179,7 @@ const optional = (value: string) => value || undefined
         :remove-label="labels.remove"
         @remove="remove('fields')"
     >
-      <DragList v-slot="{item: field, index: fieldIndex}" :items="embed.fields" :key-fn="keyOf" @reorder="(from, to) => moved(embed.fields!, from, to)">
+      <DragList v-slot="{item: field, index: fieldIndex}" :disabled="locked" :items="embed.fields" :key-fn="keyOf" @reorder="(from, to) => moved(embed.fields!, from, to)">
         <div class="flex flex-1 flex-col gap-2" :data-invalid="marks.within(...path('fields', fieldIndex)) || undefined">
           <LabelledField :error="marks.message(...path('fields', fieldIndex, 'name'))" :label="labels.fieldName">
             <DiscordMarkdownField v-model="field.name" :limit="DISCORD_LIMITS.fieldName" inline/>
