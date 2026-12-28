@@ -158,16 +158,20 @@ export default defineNuxtModule<ModuleOptions>({
             if (locales.length > 0) register({langDir: resolve('../i18n'), locales} as I18nModuleConfig)
         })
 
-        nuxt.options.runtimeConfig.rainbowUi = {
-            themeEndpoint: options.theme.endpoint,
-            backendUrl: '',
-            ...(nuxt.options.runtimeConfig.rainbowUi as object | undefined),
-        }
-        nuxt.options.runtimeConfig.public.rainbowUi = {
-            themePolicy: options.theme.policy,
-            themes: options.theme.themes ?? {},
-            ...(nuxt.options.runtimeConfig.public.rainbowUi as object | undefined),
-        }
+        Object.assign(nuxt.options.runtimeConfig, {
+            rainbowUi: {
+                themeEndpoint: options.theme.endpoint,
+                backendUrl: '',
+                ...(nuxt.options.runtimeConfig.rainbowUi as object | undefined),
+            },
+        })
+        Object.assign(nuxt.options.runtimeConfig.public, {
+            rainbowUi: {
+                themePolicy: options.theme.policy,
+                themes: options.theme.themes ?? {},
+                ...(nuxt.options.runtimeConfig.public.rainbowUi as object | undefined),
+            },
+        })
 
         addPlugin(resolve('./runtime/plugin'))
         addRendererPlugin(resolve('./runtime/server/theme'))
